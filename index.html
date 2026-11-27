@@ -179,130 +179,354 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
 
 <script>
 (function () {
-  // ---------- data ----------
-  const DARK = ["black", "dark brown"];
-  const ETH = {
-    "West African":      { skin: ["medium brown", "deep brown", "very dark"], eyes: ["dark brown", "brown"], hair: DARK, tex: "yes" },
-    "East African":      { skin: ["medium brown", "deep brown", "very dark"], eyes: ["dark brown", "brown"], hair: DARK, tex: "yes" },
-    "Afro-Caribbean":    { skin: ["light brown", "medium brown", "deep brown", "very dark"], eyes: ["dark brown", "brown"], hair: DARK, tex: "yes" },
-    "African American":  { skin: ["light brown", "medium brown", "deep brown", "very dark"], eyes: ["dark brown", "brown", "hazel"], hair: DARK, tex: "yes" },
-    "Northern European": { skin: ["very fair", "fair", "fair freckled"], eyes: ["blue", "grey", "green", "hazel", "brown"], hair: ["blond", "dirty-blond", "light brown", "dark brown", "ginger"], tex: "no" },
-    "Southern European": { skin: ["fair", "light olive", "olive", "tan"], eyes: ["dark brown", "brown", "hazel", "green"], hair: ["black", "dark brown", "brown"], tex: "no" },
-    "Eastern European":  { skin: ["very fair", "fair", "light olive"], eyes: ["blue", "grey", "green", "hazel", "brown"], hair: ["blond", "light brown", "dark brown", "black"], tex: "no" },
-    "Latin American":    { skin: ["light olive", "olive", "tan", "light brown"], eyes: ["dark brown", "brown", "hazel"], hair: ["black", "dark brown", "brown"], tex: "no" },
-    "Brazilian":         { skin: ["fair", "olive", "tan", "light brown", "medium brown", "deep brown"], eyes: ["dark brown", "brown", "hazel", "green"], hair: ["black", "dark brown", "brown", "dirty-blond"], tex: "mix" },
-    "Middle Eastern":    { skin: ["light olive", "olive", "tan"], eyes: ["dark brown", "brown", "hazel", "green"], hair: DARK, tex: "no" },
-    "North African":     { skin: ["light olive", "olive", "tan", "light brown"], eyes: ["dark brown", "brown", "hazel"], hair: DARK, tex: "no" },
-    "South Asian":       { skin: ["light brown", "tan", "medium brown", "deep brown"], eyes: ["dark brown", "brown"], hair: DARK, tex: "no" },
-    "East Asian":        { skin: ["fair", "light", "light olive"], eyes: ["dark brown", "brown"], hair: DARK, tex: "no" },
-    "Southeast Asian":   { skin: ["light olive", "tan", "light brown"], eyes: ["dark brown", "brown"], hair: DARK, tex: "no" },
-    "Pacific Islander":  { skin: ["tan", "light brown", "medium brown"], eyes: ["dark brown", "brown"], hair: DARK, tex: "mix" },
-    "mixed-race":        { skin: ["light olive", "tan", "light brown", "medium brown"], eyes: ["dark brown", "brown", "hazel", "green"], hair: ["black", "dark brown", "brown", "light brown"], tex: "mix" }
-  };
-  const uniq = a => [...new Set(a)];
-  const ALL_SKIN = uniq(Object.values(ETH).flatMap(e => e.skin));
-  const ALL_EYES = uniq(Object.values(ETH).flatMap(e => e.eyes));
-  const ALL_HAIRC = uniq(Object.values(ETH).flatMap(e => e.hair).concat(["salt-and-pepper"]));
+  // ---------- helpers ----------
+  const art = w => (/^[aeiou]/i.test(w) ? "an" : "a");
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  // O(label, phrase, weight, extra): one menu option. phrase defaults to label.
+  const O = (v, p, w = 1, x = {}) => Object.assign({ v, p: p == null ? v : p, w }, x);
+  const group = (spec, key, make) => spec.flatMap(([tag, list]) => list.map(v => Object.assign(make(v), { [key]: tag })));
 
-  // g: m / f / any. tex: textured-hair style. str: straight-hair style. crop: long / wide.
+  // ---------- nationality profiles ----------
+  // skin: allowed skin tiers 1 (palest) to 8 (darkest). eyes / hair: allowed color families.
+  // tex: "yes" = textured hair styles only, "no" = no textured styles, "mix" = everything.
+  const PR = {
+    subSahara:   { skin: [6, 7, 8], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "yes" },
+    horn:        { skin: [5, 6, 7], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "yes" },
+    diaspora:    { skin: [5, 6, 7, 8], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "yes" },
+    nordic:      { skin: [1, 2], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "red"], tex: "no" },
+    westEuro:    { skin: [1, 2, 3], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "darkbrown", "red"], tex: "no" },
+    southEuro:   { skin: [2, 3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "no" },
+    balkan:      { skin: [2, 3, 4], eyes: ["brown", "light", "green", "blue", "grey"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "no" },
+    eastEuro:    { skin: [1, 2, 3], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "darkbrown"], tex: "no" },
+    caucasus:    { skin: [3, 4], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "no" },
+    turkish:     { skin: [3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "no" },
+    rioplata:    { skin: [2, 3, 4], eyes: ["dark", "brown", "light", "green", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "no" },
+    latin:       { skin: [3, 4, 5, 6], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
+    latinMix:    { skin: [3, 4, 5, 6, 7], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "mix" },
+    brazil:      { skin: [2, 3, 4, 5, 6, 7, 8], eyes: ["dark", "brown", "light", "green", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown", "blond"], tex: "mix" },
+    mideast:     { skin: [3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "no" },
+    maghreb:     { skin: [3, 4, 5, 6], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "mix" },
+    eastAsia:    { skin: [2, 3], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "no" },
+    seAsia:      { skin: [3, 4, 5], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "no" },
+    southAsia:   { skin: [4, 5, 6, 7], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
+    centralAsia: { skin: [2, 3, 4], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
+    pacific:     { skin: [5, 6, 7], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "mix" },
+    mixed:       { skin: [3, 4, 5, 6, 7], eyes: ["dark", "brown", "light", "green", "grey", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "mix" }
+  };
+  const NAT = group([
+    ["subSahara", ["Nigerian", "Ghanaian", "Senegalese", "Ivorian", "Cameroonian", "Malian", "Congolese", "Guinean", "Gambian", "Burkinabé", "Kenyan", "Ugandan", "Tanzanian", "South African", "Zambian", "Angolan"]],
+    ["horn", ["Ethiopian", "Eritrean", "Somali", "Sudanese"]],
+    ["diaspora", ["African American", "Black British", "Afro-French", "Black Dutch", "Afro-Brazilian", "Jamaican", "Haitian", "Trinidadian", "Cape Verdean"]],
+    ["nordic", ["Swedish", "Norwegian", "Danish", "Icelandic", "Finnish"]],
+    ["westEuro", ["English", "Irish", "Scottish", "Welsh", "Dutch", "German", "Belgian", "French", "Swiss", "Austrian"]],
+    ["southEuro", ["Spanish", "Portuguese", "Italian", "Greek", "Maltese"]],
+    ["balkan", ["Croatian", "Serbian", "Albanian", "Bosnian", "Slovenian", "Montenegrin", "Kosovar", "North Macedonian"]],
+    ["eastEuro", ["Polish", "Ukrainian", "Russian", "Czech", "Slovak", "Romanian", "Hungarian", "Lithuanian", "Bulgarian"]],
+    ["caucasus", ["Georgian", "Armenian", "Azerbaijani"]],
+    ["turkish", ["Turkish"]],
+    ["rioplata", ["Argentine", "Uruguayan"]],
+    ["latin", ["Mexican", "Peruvian", "Chilean", "Ecuadorian", "Paraguayan", "Bolivian"]],
+    ["latinMix", ["Colombian", "Venezuelan", "Panamanian", "Costa Rican"]],
+    ["brazil", ["Brazilian"]],
+    ["mideast", ["Saudi", "Iraqi", "Lebanese", "Iranian", "Syrian", "Jordanian", "Qatari", "Emirati"]],
+    ["maghreb", ["Moroccan", "Algerian", "Tunisian", "Egyptian"]],
+    ["eastAsia", ["Japanese", "South Korean", "Chinese"]],
+    ["seAsia", ["Vietnamese", "Thai", "Indonesian", "Filipino", "Malaysian"]],
+    ["southAsia", ["Indian", "Pakistani", "Bangladeshi"]],
+    ["centralAsia", ["Kazakh", "Uzbek"]],
+    ["pacific", ["Samoan", "Tongan", "Fijian", "Maori"]],
+    ["mixed", ["mixed-race"]]
+  ], "prof", v => O(v));
+
+  // ---------- trait lists ----------
+  const AGES = Array.from({ length: 33 }, (_, i) => 18 + i).map(a =>
+    O(String(a), null, a >= 21 && a <= 31 ? 3 : a <= 35 ? 2 : 1));
+
+  const SKIN = group([
+    [1, ["porcelain", "very fair", "pale", "rosy fair", "ivory", "fair with pink undertones"]],
+    [2, ["fair", "fair freckled", "light", "light beige", "sandy beige", "fair, lightly tanned"]],
+    [3, ["light warm beige", "light golden", "light olive", "medium beige", "sun-kissed light"]],
+    [4, ["olive", "medium olive", "golden olive", "light tan", "deep olive"]],
+    [5, ["tan", "golden tan", "warm tan", "sun-tanned", "caramel", "honey"]],
+    [6, ["light brown", "honey brown", "warm medium brown", "copper brown", "bronze", "reddish brown"]],
+    [7, ["medium brown", "chestnut brown", "rich brown", "deep brown", "mahogany", "cool brown"]],
+    [8, ["dark brown", "very dark", "espresso", "deep ebony", "rich dark brown", "deep cool brown"]]
+  ], "tier", v => O(v, `${v} skin with natural texture and visible pores`));
+
+  const EYES = group([
+    ["dark", ["very dark brown", "almost-black", "deep brown", "dark brown", "dark chocolate brown", "espresso brown"]],
+    ["brown", ["brown", "warm brown", "medium brown", "chestnut brown", "light brown", "golden brown", "coffee brown"]],
+    ["light", ["amber", "honey", "hazel", "light hazel", "golden hazel", "brown-hazel", "green-hazel"]],
+    ["green", ["green", "olive green", "pale green", "moss green", "grey-green", "jade green"]],
+    ["grey", ["grey", "steel grey", "blue-grey", "slate grey", "silver grey"]],
+    ["blue", ["blue", "light blue", "pale blue", "ice blue", "deep blue", "blue-green", "sky blue"]]
+  ], "fam", v => O(v, `${v} eyes`, v === "dark brown" || v === "brown" ? 2 : 1));
+
+  const HAIRC = group([
+    ["black", ["jet-black", "black", "soft black", "blue-black"]],
+    ["darkbrown", ["dark brown", "espresso brown", "dark chocolate brown", "dark ash brown"]],
+    ["brown", ["brown", "medium brown", "chestnut brown", "warm brown", "mousy brown"]],
+    ["lightbrown", ["light brown", "ash brown", "honey brown", "light ash brown"]],
+    ["blond", ["dirty-blond", "dark blond", "sandy blond", "golden blond", "ash blond", "light blond", "platinum blond"]],
+    ["red", ["strawberry blond", "ginger", "copper red", "auburn", "dark auburn"]],
+    ["dyed", ["bleached blond", "dyed platinum", "dyed copper"]]
+  ], "fam", v => O(v, null, v.startsWith("bleached") || v.startsWith("dyed") ? 0.3 : 1)).concat([
+    O("greying dark", null, 1, { fam: "grey", minAge: 30 }),
+    O("salt-and-pepper", null, 1, { fam: "grey", minAge: 33 }),
+    O("steel grey", null, 1, { fam: "grey", minAge: 40 }),
+    O("silver-grey", null, 1, { fam: "grey", minAge: 44 }),
+    O("white-grey", null, 1, { fam: "grey", minAge: 48 })
+  ]);
+
+  // tex: textured-hair style. str: straight/wavy-hair style. crop: "long" or "wide" changes the framing.
+  const H = (v, p, x = {}) => O(v, p, 1, x);
   const HAIR = [
-    { v: "buzz cut", p: "{c} hair in a short buzz cut", g: "m" },
-    { v: "skin fade", p: "{c} hair in a skin fade with a short top", g: "m" },
-    { v: "crew cut", p: "{c} hair in a crew cut", g: "m" },
-    { v: "textured crop", p: "{c} hair in a short textured crop", g: "any" },
-    { v: "short curly top", p: "short curly {c} hair on top with faded sides", g: "m" },
-    { v: "slicked-back undercut", p: "{c} hair slicked back in an undercut", g: "m", str: true },
-    { v: "side part", p: "short {c} hair with a neat side part", g: "m", str: true },
-    { v: "messy medium-length", p: "messy medium-length {c} hair", g: "any", str: true },
-    { v: "man bun", p: "{c} hair tied up in a man bun", g: "m", str: true },
-    { v: "shoulder-length straight", p: "straight shoulder-length {c} hair", g: "any", str: true, crop: "long" },
-    { v: "receding hairline", p: "short {c} hair with a receding hairline", g: "m" },
-    { v: "shaved bald", p: "a shaved bald head", g: "m" },
-    { v: "short afro", p: "a short {c} afro", g: "any", tex: true },
-    { v: "high-top fade", p: "a {c} high-top fade", g: "m", tex: true },
-    { v: "cornrows", p: "{c} hair in tight cornrows", g: "any", tex: true },
-    { v: "short twists", p: "short {c} twists", g: "any", tex: true },
-    { v: "360 waves", p: "{c} 360 waves with a low fade", g: "m", tex: true },
-    { v: "short dreadlocks", p: "short {c} dreadlocks", g: "any", tex: true },
-    { v: "shoulder-length dreadlocks", p: "shoulder-length {c} dreadlocks", g: "any", tex: true, crop: "long" },
-    { v: "large afro", p: "a large rounded {c} afro", g: "any", tex: true, crop: "wide" }
+    H("buzz cut", "{c} hair in a short buzz cut"),
+    H("induction cut", "{c} hair shaved to a very short induction cut"),
+    H("skin fade", "{c} hair in a skin fade with a short top"),
+    H("crew cut", "{c} hair in a crew cut"),
+    H("Caesar cut", "{c} hair in a Caesar cut"),
+    H("textured crop", "{c} hair in a short textured crop"),
+    H("taper fade", "{c} hair in a taper fade with a short top"),
+    H("burst fade", "{c} hair in a burst fade"),
+    H("drop fade", "{c} hair in a drop fade with a longer top"),
+    H("curly top, mid fade", "curly {c} hair on top with a mid fade"),
+    H("faux hawk", "{c} hair styled into a faux hawk"),
+    H("short mohawk", "{c} hair in a short mohawk with shaved sides"),
+    H("shoulder-length curls", "shoulder-length curly {c} hair", { crop: "long" }),
+    H("curly mop", "a thick mop of {c} curls"),
+    H("tight cropped curls", "tight {c} curls cropped close to the head"),
+    H("receding hairline", "short {c} hair with a receding hairline"),
+    H("thinning crown", "short, thinning {c} hair"),
+    H("horseshoe balding", "a nearly bald head with a short {c} horseshoe of hair"),
+    H("shaved bald", "a shaved bald head"),
+    H("shaved with stubble", "a shaved head with a {c} stubble shadow"),
+    H("French crop", "{c} hair in a French crop with a short blunt fringe", { str: true }),
+    H("Ivy League", "{c} hair in a neat Ivy League cut", { str: true }),
+    H("quiff", "{c} hair styled up in a quiff", { str: true }),
+    H("textured quiff", "{c} hair in a messy textured quiff", { str: true }),
+    H("pompadour", "{c} hair in a pompadour", { str: true }),
+    H("modern mullet", "{c} hair in a modern mullet, short at the front and sides", { str: true }),
+    H("Edgar cut", "{c} hair in an Edgar cut with a blunt straight fringe and faded sides", { str: true }),
+    H("mop top", "{c} hair in a shaggy mop top", { str: true }),
+    H("curtains", "{c} hair parted in the middle in curtains", { str: true }),
+    H("chin-length middle part", "chin-length {c} hair parted in the middle", { str: true }),
+    H("side part", "short {c} hair with a neat side part", { str: true }),
+    H("comb-over fade", "{c} hair combed over with a faded side", { str: true }),
+    H("slicked-back undercut", "{c} hair slicked back in an undercut", { str: true }),
+    H("wet-look slick back", "{c} hair slicked straight back with wet-look gel", { str: true }),
+    H("short spikes", "short {c} hair styled into spikes", { str: true }),
+    H("messy fringe", "short {c} hair with a messy fringe", { str: true }),
+    H("long side fringe", "{c} hair with a long side-swept fringe", { str: true }),
+    H("messy medium-length", "messy medium-length {c} hair", { str: true }),
+    H("wavy medium-length", "wavy medium-length {c} hair", { str: true }),
+    H("hair flowing back", "{c} hair flowing back to the nape of the neck", { str: true }),
+    H("man bun", "{c} hair tied up in a man bun", { str: true }),
+    H("top knot, undercut", "{c} hair tied in a top knot with an undercut", { str: true }),
+    H("low ponytail", "long {c} hair tied back in a low ponytail", { str: true }),
+    H("half-up, shoulder-length", "shoulder-length {c} hair, half tied up", { str: true, crop: "long" }),
+    H("shoulder-length straight", "straight shoulder-length {c} hair", { str: true, crop: "long" }),
+    H("shoulder-length waves", "shoulder-length wavy {c} hair", { str: true, crop: "long" }),
+    H("short afro", "a short {c} afro", { tex: true }),
+    H("medium afro", "a medium-sized {c} afro", { tex: true }),
+    H("tapered afro", "a {c} afro with tapered sides", { tex: true }),
+    H("large afro", "a large rounded {c} afro", { tex: true, crop: "wide" }),
+    H("high-top fade", "a {c} high-top fade", { tex: true }),
+    H("flat-top", "{c} hair in a flat-top", { tex: true }),
+    H("temple fade, edge-up", "a short {c} cut with a temple fade and a sharp edge-up", { tex: true }),
+    H("buzz cut, shaved line", "a {c} buzz cut with a line shaved in", { tex: true }),
+    H("360 waves", "{c} 360 waves with a low fade", { tex: true }),
+    H("cornrows", "{c} hair in tight cornrows", { tex: true }),
+    H("cornrows, faded sides", "{c} cornrows with faded sides", { tex: true }),
+    H("zigzag cornrows", "{c} cornrows braided in a zigzag pattern", { tex: true }),
+    H("short braids, fade", "short {c} braids with a fade", { tex: true }),
+    H("box braids tied back", "{c} box braids tied back", { tex: true }),
+    H("shoulder-length braids", "shoulder-length {c} braids", { tex: true, crop: "long" }),
+    H("short twists", "short {c} twists", { tex: true }),
+    H("sponge twists, fade", "{c} sponge twists on top with a fade", { tex: true }),
+    H("finger coils", "{c} finger coils", { tex: true }),
+    H("short dreadlocks", "short {c} dreadlocks", { tex: true }),
+    H("freeform locs", "short freeform {c} locs", { tex: true }),
+    H("locs tied up", "{c} dreadlocks tied up on top of the head", { tex: true }),
+    H("long locs tied back", "long {c} dreadlocks tied back", { tex: true }),
+    H("shoulder-length dreadlocks", "shoulder-length {c} dreadlocks", { tex: true, crop: "long" })
   ];
-  const HAIR_BY = Object.fromEntries(HAIR.map(h => [h.v, h]));
 
-  const FACIAL = {
-    "clean-shaven": ["clean-shaven", 4],
-    "light stubble": ["light {c} stubble", 4],
-    "heavy stubble": ["heavy {c} stubble", 2],
-    "short boxed beard": ["a short, neatly trimmed {c} beard", 2],
-    "full beard": ["a full, thick {c} beard", 1],
-    "goatee": ["a {c} goatee", 1],
-    "thin mustache": ["a thin {c} mustache", 1]
-  };
-  const EXTRA = {
-    "none": 10,
-    "freckles": 1, "eyebrow scar": 1, "cheek mole": 1, "protruding ears": 1,
-    "cleft chin": 1, "acne scarring": 1, "eyebrow slit": 1, "laugh lines": 1
-  };
-  const EXTRA_P = {
-    "freckles": "light freckles across the nose and cheeks",
-    "eyebrow scar": "a small scar through one eyebrow",
-    "cheek mole": "a small mole on one cheek",
-    "protruding ears": "slightly protruding ears",
-    "cleft chin": "a cleft chin",
-    "acne scarring": "light acne scarring on the cheeks",
-    "eyebrow slit": "a shaved slit in one eyebrow",
-    "laugh lines": "faint laugh lines around the eyes"
-  };
-  const EXPR = {
-    "neutral": "a neutral expression",
-    "slight smile": "a slight closed-mouth smile",
-    "serious": "a serious expression",
-    "relaxed": "a relaxed expression",
-    "half-smile": "a confident half-smile"
-  };
-  const AGES = Array.from({ length: 22 }, (_, i) => String(18 + i));
+  const FACIAL = [
+    O("clean-shaven", "a clean-shaven face", 6),
+    O("freshly shaved", "a freshly shaved face with a faint shadow", 2),
+    O("five o'clock shadow", "a {c} five o'clock shadow", 4),
+    O("light stubble", "light {c} stubble", 6),
+    O("patchy stubble", "patchy {c} stubble", 2),
+    O("heavy stubble", "heavy {c} stubble", 4, { minAge: 20 }),
+    O("designer stubble", "neatly trimmed {c} designer stubble", 3, { minAge: 20 }),
+    O("short boxed beard", "a short, neatly trimmed {c} beard", 3, { minAge: 20 }),
+    O("medium boxed beard", "a medium-length boxed {c} beard", 2, { minAge: 22 }),
+    O("full beard", "a full, thick {c} beard", 2, { minAge: 22 }),
+    O("long full beard", "a long, full {c} beard", 1, { minAge: 24 }),
+    O("bushy beard", "a bushy, untamed {c} beard", 1, { minAge: 24 }),
+    O("thin patchy beard", "a thin, patchy {c} beard", 1),
+    O("faded beard", "a {c} beard faded into the sideburns", 1, { minAge: 20 }),
+    O("beard with shaved lines", "a short {c} beard with sharp shaved lines", 1, { minAge: 20 }),
+    O("thin chinstrap", "a thin {c} chinstrap beard", 1),
+    O("chinstrap and mustache", "a {c} chinstrap beard and mustache", 1),
+    O("jawline beard", "a short {c} beard along the jawline only", 1),
+    O("short beard, long sideburns", "a short {c} beard with long sideburns", 1, { minAge: 22 }),
+    O("Garibaldi", "a wide, rounded {c} Garibaldi beard", 1, { minAge: 26 }),
+    O("ducktail", "a {c} ducktail beard", 1, { minAge: 26 }),
+    O("goatee", "a {c} goatee", 1),
+    O("circle beard", "a {c} circle beard", 1),
+    O("extended goatee", "an extended {c} goatee", 1),
+    O("Van Dyke", "a {c} Van Dyke beard", 1, { minAge: 22 }),
+    O("anchor beard", "a {c} anchor beard", 1, { minAge: 22 }),
+    O("Balbo", "a {c} Balbo beard", 1, { minAge: 22 }),
+    O("soul patch", "a small {c} soul patch", 1),
+    O("chin tuft", "a small tuft of {c} hair on the chin", 1),
+    O("pencil mustache", "a {c} pencil mustache", 1),
+    O("thin mustache", "a thin {c} mustache", 1),
+    O("thick mustache", "a thick {c} mustache", 1, { minAge: 22 }),
+    O("chevron mustache", "a {c} chevron mustache", 1, { minAge: 24 }),
+    O("horseshoe mustache", "a {c} horseshoe mustache", 1, { minAge: 26 }),
+    O("mustache and stubble", "a {c} mustache over light stubble", 1),
+    O("mustache and soul patch", "a {c} mustache and soul patch", 1),
+    O("long sideburns", "long {c} sideburns and a shaved chin", 1),
+    O("mutton chops", "{c} mutton chop sideburns", 1, { minAge: 26 }),
+    O("stubble flecked grey", "{c} stubble flecked with grey", 1, { minAge: 32 }),
+    O("beard with grey streaks", "a short {c} beard with grey streaks", 1, { minAge: 34 }),
+    O("teenage fuzz", "faint, wispy facial hair", 2, { maxAge: 21 })
+  ];
+
+  const FACE = [
+    ["oval", "an oval face"], ["oval, strong jaw", "an oval face with a strong jawline"], ["long oval", "a long oval face"],
+    ["soft oval", "a softly rounded oval face"], ["oval, high forehead", "an oval face with a high forehead"],
+    ["oval, receding chin", "an oval face with a slightly receding chin"], ["square", "a square face"],
+    ["square-jawed", "a square-jawed face"], ["broad square", "a broad, square face"],
+    ["square, heavy brow", "a square face with a heavy brow"], ["square, low forehead", "a square face with a low forehead"],
+    ["rectangular", "a rectangular face"], ["rectangular, long chin", "a rectangular face with a long chin"],
+    ["round", "a round face"], ["round, soft cheeks", "a round face with soft cheeks"],
+    ["long and narrow", "a long, narrow face"], ["oblong", "an oblong face"],
+    ["narrow, hollow cheeks", "a narrow face with hollow cheeks"], ["heart-shaped", "a heart-shaped face"],
+    ["heart, narrow chin", "a heart-shaped face with a narrow chin"],
+    ["inverted triangle", "an inverted-triangle face with a wide forehead"],
+    ["triangular, wide jaw", "a triangular face with a wide jaw"], ["diamond", "a diamond-shaped face"],
+    ["diamond, cheekbones", "a diamond-shaped face with prominent cheekbones"], ["angular", "an angular face"],
+    ["angular, high cheekbones", "an angular face with high cheekbones"], ["lantern-jawed", "a long, lantern-jawed face"],
+    ["chiselled", "a chiselled face with a sharp jawline"], ["broad", "a broad face"],
+    ["broad, flat cheekbones", "a broad face with flat cheekbones"], ["wide-cheeked", "a wide-cheeked face"],
+    ["compact, short chin", "a compact face with a short chin"], ["long, pointed chin", "a long face with a pointed chin"],
+    ["long, jutting chin", "a long face with a strong, jutting chin"], ["wide, flat chin", "a wide face with a flat chin"],
+    ["boyish round", "a boyish, rounded face", { maxAge: 28 }], ["baby-faced", "a baby face with soft features", { maxAge: 25 }],
+    ["rugged", "a rugged, weathered face", { minAge: 28 }], ["slightly asymmetrical", "a slightly asymmetrical face"],
+    ["full", "a full, fleshy face"]
+  ].map(([v, p, x]) => O(v, p, 1, x || {}));
+
+  const NOSE = ["straight narrow", "straight medium-width", "long straight", "short straight", "broad", "wide flat",
+    "broad flat-bridged", "hooked", "aquiline", "prominent Roman", "Greek", "small button", "small upturned", "snub",
+    "upturned", "bulbous-tipped", "round-tipped", "pointed", "thin pointed", "slightly crooked",
+    "previously broken, slightly crooked", "flattened boxer's", "bumpy-bridged", "high-bridged", "low-bridged",
+    "wide-nostrilled", "narrow-nostrilled", "fleshy", "large", "small", "long", "wide", "Nubian", "droopy-tipped",
+    "sharp narrow-bridged", "slightly off-centre", "prominent-bridged", "short wide", "long thin", "hawk-like", "ski-slope"
+  ].map(v => O(v, `${art(v)} ${v} nose`));
+
+  const BROWS = ["thick straight", "thin", "bushy", "softly arched", "heavy low-set", "high-arched", "flat", "sharply angled",
+    "S-curved", "nearly joined", "sparse", "patchy", "light fair", "dark thick", "neatly groomed", "ungroomed", "wide-set",
+    "close-set", "short", "long", "tapered", "rounded", "low straight", "thick angular", "faint", "downturned", "upturned",
+    "uneven", "wiry", "full", "bold", "neat thin", "slightly furrowed", "peaked", "bushy unkempt", "medium-thick natural",
+    "soft straight", "slightly raised", "heavy", "fine"
+  ].map(v => O(v, `${v} eyebrows`)).concat([O("heavy brow ridge", "heavy eyebrows over a strong brow ridge")]);
+
+  const BUILD = [
+    ["lean"], ["very lean"], ["gaunt"], ["angular"], ["chiselled"], ["sharp"], ["well-defined"], ["athletic"], ["rugged"],
+    ["weathered", { minAge: 30 }], ["sun-weathered", { minAge: 30 }], ["soft"], ["boyish", { maxAge: 26 }],
+    ["youthful", { maxAge: 26 }], ["fresh-faced", { maxAge: 26 }], ["baby-faced", { maxAge: 23 }], ["full-cheeked"],
+    ["chubby-cheeked"], ["heavy-set"], ["broad"], ["fleshy"], ["hollow-cheeked"], ["high-cheekboned"], ["strong-boned"],
+    ["fine-boned"], ["delicate"], ["coarse"], ["square-boned"], ["wide-boned"], ["compact"], ["symmetrical"],
+    ["slightly asymmetrical"], ["tough"], ["mature", { minAge: 30 }], ["worn", { minAge: 33 }], ["sharp-jawed"], ["heavy"], ["bony"]
+  ].map(([v, x]) => O(v, `${v} features`, 1, x || {}));
+
+  const EXPR = [
+    ["neutral", "a neutral expression", 6], ["slight smile", "a slight closed-mouth smile", 5], ["serious", "a serious expression", 4],
+    ["relaxed", "a relaxed expression", 2], ["confident half-smile", "a confident half-smile", 2], ["broad smile", "a broad smile showing teeth"],
+    ["wide grin", "a wide grin"], ["smirk", "a smirk"], ["calm", "a calm expression"], ["focused", "a focused expression"],
+    ["stern", "a stern expression"], ["intense stare", "an intense stare"], ["determined", "a determined expression"],
+    ["friendly", "a friendly expression"], ["warm smile", "a warm smile"], ["shy smile", "a shy smile"], ["bored", "a bored expression"],
+    ["tired", "a tired expression"], ["proud", "a proud expression"], ["cocky", "a cocky expression"], ["deadpan", "a deadpan expression"],
+    ["pensive", "a pensive expression"], ["unimpressed", "an unimpressed look"], ["slightly amused", "a slightly amused look"],
+    ["mischievous grin", "a mischievous grin"], ["gentle", "a gentle expression"], ["content", "a contented expression"],
+    ["solemn", "a solemn expression"], ["steely gaze", "a steely gaze"], ["cheerful", "a cheerful expression"],
+    ["toothy grin", "a toothy grin"], ["tight-lipped", "a tight-lipped expression"], ["hint of a smile", "the hint of a smile"],
+    ["composed", "a composed expression"], ["alert", "an alert expression"], ["earnest", "an earnest expression"],
+    ["stoic", "a stoic expression"], ["sceptical", "a sceptical look"], ["satisfied smile", "a satisfied smile"],
+    ["slightly nervous", "a slightly nervous expression"]
+  ].map(([v, p, w]) => O(v, p, w || 1));
+
+  const EXTRA = [
+    ["none", "", 35], ["freckles", "light freckles across the nose and cheeks"], ["eyebrow scar", "a small scar through one eyebrow"],
+    ["cheek mole", "a small mole on one cheek"], ["protruding ears", "slightly protruding ears"], ["cleft chin", "a cleft chin"],
+    ["acne scarring", "light acne scarring on the cheeks"], ["eyebrow slit", "a shaved slit in one eyebrow"],
+    ["laugh lines", "faint laugh lines around the eyes", 1, 28], ["teeth gap", "a small gap between the front teeth"],
+    ["chipped tooth", "a slightly chipped front tooth"], ["chin scar", "a small scar on the chin"],
+    ["lip scar", "a small scar on the upper lip"], ["forehead scar", "a faint scar on the forehead"],
+    ["cauliflower ear", "a slightly cauliflowered ear"], ["dark circles", "dark circles under the eyes"],
+    ["crow's feet", "crow's feet at the corners of the eyes", 1, 32], ["forehead lines", "lines across the forehead", 1, 30],
+    ["deep smile lines", "deep lines running from the nose to the mouth", 1, 35], ["dimples", "dimples in both cheeks"],
+    ["single dimple", "a dimple in one cheek"], ["beauty mark", "a beauty mark near the lip"],
+    ["temple birthmark", "a small birthmark on the temple"], ["rosy cheeks", "naturally rosy cheeks"],
+    ["sunburnt nose", "a lightly sunburnt nose"], ["vitiligo", "small vitiligo patches near the eyes"],
+    ["neck tattoo", "a small tattoo on the side of the neck just above the collar"], ["heavy-lidded eyes", "heavy-lidded eyes"],
+    ["deep-set eyes", "deep-set eyes"], ["wide-set eyes", "wide-set eyes"], ["close-set eyes", "close-set eyes"],
+    ["hooded eyes", "hooded eyes"], ["Adam's apple", "a prominent Adam's apple"], ["thick neck", "a thick, muscular neck"],
+    ["large ears", "large ears"], ["small ears", "small, close-set ears"], ["slight overbite", "a slight overbite"],
+    ["prominent chin", "a prominent chin"], ["weak chin", "a weak chin"], ["pockmarks", "faint pockmarks on the cheeks"],
+    ["under-eye bags", "slight bags under the eyes", 1, 35], ["grey at temples", "a few grey hairs at the temples", 1, 33]
+  ].map(([v, p, w, minAge]) => O(v, p, w || 1, minAge ? { minAge } : {}));
+
+  const SHIRT = ["white", "off-white", "cream", "black", "charcoal", "heather grey", "light grey", "navy", "midnight blue",
+    "royal blue", "cobalt blue", "sky blue", "light blue", "teal", "turquoise", "red", "scarlet", "crimson", "maroon",
+    "burgundy", "claret", "forest green", "kelly green", "emerald green", "lime green", "olive green", "yellow", "gold",
+    "mustard", "orange", "tangerine", "purple", "violet", "lilac", "pink", "magenta", "brown", "tan", "khaki", "sand"
+  ].map(v => O(v));
 
   // ---------- slots ----------
+  const P = t => PR[NAT_BY[t.eth].prof];
   const SLOTS = [
-    { k: "eth", label: "Background", all: () => Object.keys(ETH) },
-    { k: "age", label: "Age", all: () => AGES, w: v => (+v >= 21 && +v <= 31 ? 2 : 1) },
-    { k: "skin", label: "Skin", all: () => ALL_SKIN, pool: t => ETH[t.eth].skin },
-    { k: "eyes", label: "Eyes", all: () => ALL_EYES, pool: t => ETH[t.eth].eyes, w: v => (v === "dark brown" || v === "brown" ? 2 : 1) },
-    { k: "hairc", label: "Hair color", all: () => ALL_HAIRC, pool: t => ETH[t.eth].hair.concat(+t.age >= 33 ? ["salt-and-pepper"] : []) },
-    { k: "hair", label: "Hair", all: () => HAIR.map(h => h.v), pool: hairPool },
-    { k: "facial", label: "Facial hair", all: () => Object.keys(FACIAL), w: v => FACIAL[v][1] },
-    { k: "face", label: "Face shape", all: () => ["oval", "square-jawed", "round", "long and narrow", "heart-shaped", "angular, high-cheekboned", "broad"] },
-    { k: "nose", label: "Nose", all: () => ["straight narrow", "broad", "wide flat", "hooked", "small button", "slightly crooked", "prominent Roman"] },
-    { k: "brows", label: "Eyebrows", all: () => ["thick straight", "thin", "bushy", "softly arched", "heavy low-set"] },
-    { k: "build", label: "Facial build", all: () => ["lean", "athletic", "full-cheeked", "angular", "soft"] },
-    { k: "expr", label: "Expression", all: () => Object.keys(EXPR), w: v => (v === "neutral" || v === "slight smile" ? 2 : 1) },
-    { k: "extra", label: "Detail", all: () => Object.keys(EXTRA), w: v => EXTRA[v] },
-    { k: "shirt", label: "Shirt", all: () => ["white", "black", "navy", "red", "heather grey", "royal blue", "forest green", "maroon"] }
+    { k: "eth", label: "Nationality", opts: NAT },
+    { k: "age", label: "Age", opts: AGES },
+    { k: "skin", label: "Skin", opts: SKIN, ok: (o, p) => p.skin.includes(o.tier) },
+    { k: "eyes", label: "Eyes", opts: EYES, ok: (o, p) => p.eyes.includes(o.fam) },
+    { k: "hairc", label: "Hair color", opts: HAIRC, ok: (o, p) => o.fam === "grey" || o.fam === "dyed" || p.hair.includes(o.fam) },
+    { k: "hair", label: "Hair", opts: HAIR, ok: (o, p) => !(p.tex === "no" && o.tex) && !(p.tex === "yes" && o.str) },
+    { k: "facial", label: "Facial hair", opts: FACIAL },
+    { k: "face", label: "Face shape", opts: FACE },
+    { k: "nose", label: "Nose", opts: NOSE },
+    { k: "brows", label: "Eyebrows", opts: BROWS },
+    { k: "build", label: "Facial build", opts: BUILD },
+    { k: "expr", label: "Expression", opts: EXPR },
+    { k: "extra", label: "Detail", opts: EXTRA },
+    { k: "shirt", label: "Shirt", opts: SHIRT }
   ];
-  function hairPool(t) {
-    const tex = ETH[t.eth].tex;
-    return HAIR.filter(h =>
-      (h.g === "any" || h.g === "m") &&
-      !(tex === "no" && h.tex) &&
-      !(tex === "yes" && h.str)
-    ).map(h => h.v);
-  }
+  const NAT_BY = Object.fromEntries(NAT.map(o => [o.v, o]));
+  const BY = Object.fromEntries(SLOTS.map(s => [s.k, Object.fromEntries(s.opts.map(o => [o.v, o]))]));
 
-  const pickW = (arr, w) => {
-    const ws = arr.map(v => (w ? w(v) : 1));
-    let r = Math.random() * ws.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < arr.length; i++) { r -= ws[i]; if (r < 0) return arr[i]; }
-    return arr[arr.length - 1];
-  };
-  const poolOf = (s, t) => (s.pool ? s.pool(t) : s.all());
+  function poolOf(s, t) {
+    const age = +t.age;
+    return s.opts.filter(o =>
+      (o.minAge == null || age >= o.minAge) &&
+      (o.maxAge == null || age <= o.maxAge) &&
+      (!s.ok || s.ok(o, P(t))));
+  }
+  function pickW(opts) {
+    let r = Math.random() * opts.reduce((a, o) => a + o.w, 0);
+    for (const o of opts) { r -= o.w; if (r < 0) return o.v; }
+    return opts[opts.length - 1].v;
+  }
 
   // ---------- state ----------
   const state = { t: {}, locked: new Set(), format: "plain", bg: "light grey" };
 
   function roll(t, locked) {
     for (const s of SLOTS) {
-      const pool = poolOf(s, t);
-      if (!locked.has(s.k) || t[s.k] == null) t[s.k] = pickW(pool, s.w);
+      if (!locked.has(s.k) || t[s.k] == null) t[s.k] = pickW(poolOf(s, t));
     }
     return t;
   }
@@ -311,7 +535,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     for (const s of SLOTS.slice(start)) {
       if (state.locked.has(s.k)) continue;
       const pool = poolOf(s, state.t);
-      if (!pool.includes(state.t[s.k])) state.t[s.k] = pickW(pool, s.w);
+      if (!pool.some(o => o.v === state.t[s.k])) state.t[s.k] = pickW(pool);
     }
   }
 
@@ -321,17 +545,16 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     "blur", "bokeh", "green tint", "color cast", "overexposed", "cartoon", "painting", "CGI", "extra people"];
 
   function build(t) {
-    const h = HAIR_BY[t.hair];
-    const c = t.hairc;
+    const L = k => BY[k][t[k]];
+    const h = L("hair"), hc = L("hairc"), ex = L("extra");
     const crop = h.crop || "standard";
-    const hairP = h.p.replace("{c}", c);
-    const parts = [hairP];
-    parts.push(FACIAL[t.facial][0].replace("{c}", c));
-    const who = `${t.age}-year-old ${t.eth} male professional footballer`;
-    let s = `Ultra-realistic close-up headshot photograph of a ${who}. `;
-    s += `${cap(t.face)} face with ${t.build} features, ${t.skin} skin with natural texture and visible pores, ${t.nose} nose, ${t.brows} eyebrows, ${t.eyes} eyes. `;
-    s += `${cap(parts.join(", "))}. ${cap(EXPR[t.expr])}`;
-    s += t.extra !== "none" ? `, ${EXTRA_P[t.extra]}. ` : ". ";
+    const beardC = hc.fam === "dyed" ? "natural-coloured" : t.hairc;
+    const hairP = h.p.replace("{c}", t.hairc);
+    const facialP = L("facial").p.replace("{c}", beardC);
+    let s = `Ultra-realistic close-up headshot photograph of ${t.age === "18" ? "an" : "a"} ${t.age}-year-old ${t.eth} male professional footballer. `;
+    s += `He has ${L("face").p}, ${L("build").p}, ${L("skin").p}, ${L("nose").p}, ${L("brows").p} and ${L("eyes").p}. `;
+    s += `He has ${hairP} and ${facialP}${ex.v === "none" ? "" : `, plus ${ex.p}`}. `;
+    s += `Wearing ${L("expr").p}. `;
     s += "Head perfectly straight-on facing the camera, eyes level and horizontal, looking directly into the lens. ";
     const shirt = `a plain ${t.shirt} crew-neck football shirt`;
     if (crop === "long") s += `Square crop: top of the hair near the top edge, face centered with equal space on both sides, frame ends at shoulder height so the hair is not cut off, showing the neckline of ${shirt}. `;
@@ -344,7 +567,6 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     else if (state.format === "mj") prompt = s + ` --ar 1:1 --style raw --no ${negative}`;
     return { prompt, negative, crop };
   }
-  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 
   // ---------- crop guide ----------
   const CROP = {
@@ -399,16 +621,15 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     const box = $("slots");
     box.innerHTML = "";
     for (const s of SLOTS) {
-      if (s.show && !s.show(state.t)) continue;
       const row = document.createElement("div");
       const locked = state.locked.has(s.k);
       row.className = "slot" + (locked ? " locked" : "");
       const id = "slot-" + s.k;
       const sel = document.createElement("select");
       sel.id = id;
-      for (const v of s.all()) {
-        const o = document.createElement("option");
-        o.value = v; o.textContent = v; sel.appendChild(o);
+      for (const o of s.opts) {
+        const el = document.createElement("option");
+        el.value = o.v; el.textContent = o.v; sel.appendChild(el);
       }
       sel.value = state.t[s.k];
       sel.addEventListener("change", () => {
@@ -525,6 +746,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
       roll(state.t, state.locked); update();
     }
   });
+
 
   roll(state.t, state.locked);
   update();

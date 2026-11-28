@@ -3,99 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Face Prompt Randomizer</title>
+<meta name="description" content="Random FM24 cut-out face prompts and fictional FM24 managers with matching faces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
-<style>
-/* Layout: two-panel workbench. Trait sheet on the left, prompt output on the right; stacks below 880px. */
-:root {
-  --bg: #f2f4f7;
-  --surface: #ffffff;
-  --fg: #141920;
-  --muted: #5a6473;
-  --line: #d8dde5;
-  --chip: #eceff4;
-  --accent: #c24c17;
-  --accent-fg: #ffffff;
-  --lock: #1d5bb8;
-  --lock-bg: #e3ecfa;
-  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
-  --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e1217; --surface: #161b22; --fg: #e6eaf0; --muted: #97a1b0; --line: #29303a;
-    --chip: #1e242d; --accent: #f0773a; --accent-fg: #170a03; --lock: #79a8ff; --lock-bg: #1b2a44;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e1217; --surface: #161b22; --fg: #e6eaf0; --muted: #97a1b0; --line: #29303a;
-  --chip: #1e242d; --accent: #f0773a; --accent-fg: #170a03; --lock: #79a8ff; --lock-bg: #1b2a44;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 48px;
-}
-.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
-h1 { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; margin: 0; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
-.spec { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
-.spec span { background: var(--chip); border-radius: 4px; padding: 2px 8px; }
-.grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 880px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.panel h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; color: var(--muted); }
-.head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.slots { display: flex; flex-direction: column; gap: 6px; }
-.slot { display: grid; grid-template-columns: 96px minmax(0, 1fr) 34px; gap: 8px; align-items: center; }
-.slot label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
-select, .seg button, .btn {
-  font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 6px;
-}
-select { width: 100%; min-width: 0; padding: 6px 8px; cursor: pointer; }
-.slot.locked select { border-color: var(--lock); background: var(--lock-bg); }
-.lockbtn { width: 34px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; padding: 0; }
-.lockbtn[aria-pressed="true"] { color: var(--lock); border-color: var(--lock); background: var(--lock-bg); }
-.lockbtn svg { width: 16px; height: 16px; }
-.btn { padding: 8px 14px; cursor: pointer; font-weight: 600; }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-family: var(--display); font-size: 1.15rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 22px; }
-.btn:hover { filter: brightness(1.06); }
-.btn.small { padding: 4px 10px; font-size: 12px; }
-button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.hint { font-size: 12px; color: var(--muted); margin: 0; }
-.out-top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.seg button { padding: 5px 10px; cursor: pointer; font-size: 12px; font-weight: 500; }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
-textarea { width: 100%; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; resize: vertical; }
-#prompt { min-height: 230px; }
-#negative { min-height: 80px; }
-.crop { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
-.crop svg { width: 230px; max-width: 100%; height: auto; flex: none; }
-.crop-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.crop-text strong { font-family: var(--display); font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
-.batch-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.batch-controls select { width: auto; }
-.batch-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.batch-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-.batch-list p { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
-.batch-list .tag { display: block; font-family: var(--body); font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
-.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13px; opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
-.toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
-kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -105,710 +18,250 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     <div class="spec"><span>FM24 cut-out faces</span><span>target 250×250 px</span><span>PNG, transparent after cut</span><span>generate at 1024×1024, scale down</span></div>
   </header>
 
-  <div class="grid">
-    <section class="panel" aria-labelledby="traits-h">
-      <div class="head-row">
-        <h2 id="traits-h">Traits</h2>
-        <button class="btn primary" id="roll" type="button">Randomize</button>
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button type="button" role="tab" id="tab-faces" aria-controls="panel-faces" aria-selected="true">Face Prompt Randomizer</button>
+    <button type="button" role="tab" id="tab-managers" aria-controls="panel-managers" aria-selected="false" tabindex="-1">FM24 Manager Generator</button>
+  </nav>
+
+  <!-- ===================== Face Prompt Randomizer ===================== -->
+  <div id="panel-faces" role="tabpanel" aria-labelledby="tab-faces">
+    <div class="grid">
+      <section class="panel" aria-labelledby="traits-h">
+        <div class="head-row">
+          <h2 id="traits-h">Traits</h2>
+          <button class="btn primary" id="roll" type="button">Randomize</button>
+        </div>
+        <p class="hint">Randomize rerolls every trait that isn't locked. Picking a value from a menu locks it. Press <kbd>R</kbd> to reroll.</p>
+        <div class="profile-badge" id="face-profile" hidden>
+          <span id="face-profile-text"></span>
+          <button class="btn small" type="button" id="face-profile-clear">Back to footballer</button>
+        </div>
+        <div class="slots" id="slots"></div>
+      </section>
+
+      <div class="col">
+        <section class="panel" aria-labelledby="out-h">
+          <div class="out-top">
+            <h2 id="out-h">Prompt</h2>
+            <div class="seg" id="format" role="group" aria-label="Image generator">
+              <button type="button" data-v="plain">ChatGPT / Gemini / Flux</button>
+              <button type="button" data-v="mj">Midjourney</button>
+              <button type="button" data-v="sd">Stable Diffusion</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Prompt</span><button class="btn small" type="button" id="copy-prompt">Copy prompt</button></div>
+            <textarea id="prompt" readonly aria-label="Generated prompt"></textarea>
+          </div>
+          <div class="field" id="neg-field">
+            <div class="field-label"><span>Negative prompt</span><button class="btn small" type="button" id="copy-neg">Copy negative</button></div>
+            <textarea id="negative" readonly aria-label="Negative prompt"></textarea>
+          </div>
+          <p class="hint" id="neg-note" hidden>The exclusions are already written into the prompt.</p>
+          <div class="head-row">
+            <span class="field-label">Background</span>
+            <div class="seg" id="bg" role="group" aria-label="Background color">
+              <button type="button" data-v="light grey">Light grey</button>
+              <button type="button" data-v="white">White</button>
+              <button type="button" data-v="mid grey">Mid grey</button>
+            </div>
+          </div>
+          <div class="crop">
+            <svg id="crop-svg" viewBox="0 0 250 150" role="img" aria-label="Crop guide"></svg>
+            <div class="crop-text">
+              <strong id="crop-title">Standard crop</strong>
+              <span class="hint" id="crop-desc"></span>
+              <ol class="steps">
+                <li>Generate, then remove the background (remove.bg).</li>
+                <li>Clean stray pixels around the ears and chin.</li>
+                <li>Crop to the guide and scale down to 250×250.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="batch-h">
+          <div class="head-row">
+            <h2 id="batch-h">Batch</h2>
+            <div class="batch-controls">
+              <select id="batch-n" aria-label="Number of prompts">
+                <option value="5">5 faces</option>
+                <option value="10" selected>10 faces</option>
+                <option value="25">25 faces</option>
+              </select>
+              <button class="btn" type="button" id="batch-go">Generate batch</button>
+              <button class="btn" type="button" id="batch-copy" hidden>Copy all</button>
+            </div>
+          </div>
+          <p class="hint" id="batch-hint">Makes a list of random faces at once. Locked traits stay the same on every face.</p>
+          <ol class="batch-list" id="batch-list"></ol>
+        </section>
       </div>
-      <p class="hint">Randomize rerolls every trait that isn't locked. Picking a value from a menu locks it. Press <kbd>R</kbd> to reroll.</p>
-      <div class="slots" id="slots"></div>
-    </section>
+    </div>
+  </div>
 
-    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
-      <section class="panel" aria-labelledby="out-h">
-        <div class="out-top">
-          <h2 id="out-h">Prompt</h2>
-          <div class="seg" id="format" role="group" aria-label="Image generator">
-            <button type="button" data-v="plain" aria-pressed="true">ChatGPT / Gemini / Flux</button>
-            <button type="button" data-v="mj" aria-pressed="false">Midjourney</button>
-            <button type="button" data-v="sd" aria-pressed="false">Stable Diffusion</button>
+  <!-- ===================== FM24 Manager Generator ===================== -->
+  <div id="panel-managers" role="tabpanel" aria-labelledby="tab-managers" hidden>
+    <div class="grid">
+      <div class="col">
+        <section class="panel" aria-labelledby="mg-h">
+          <div class="head-row">
+            <h2 id="mg-h">Generator</h2>
+            <button class="btn primary" id="m-generate" type="button">Generate manager</button>
           </div>
-        </div>
-        <div class="field">
-          <div class="field-label"><span>Prompt</span><button class="btn small" type="button" id="copy-prompt">Copy prompt</button></div>
-          <textarea id="prompt" readonly aria-label="Generated prompt"></textarea>
-        </div>
-        <div class="field" id="neg-field">
-          <div class="field-label"><span>Negative prompt</span><button class="btn small" type="button" id="copy-neg">Copy negative</button></div>
-          <textarea id="negative" readonly aria-label="Negative prompt"></textarea>
-        </div>
-        <p class="hint" id="neg-note" hidden>The exclusions are already written into the prompt.</p>
-        <div class="head-row">
-          <span class="field-label" style="margin:0">Background</span>
-          <div class="seg" id="bg" role="group" aria-label="Background color">
-            <button type="button" data-v="light grey" aria-pressed="true">Light grey</button>
-            <button type="button" data-v="white" aria-pressed="false">White</button>
-            <button type="button" data-v="mid grey" aria-pressed="false">Mid grey</button>
-          </div>
-        </div>
-        <div class="crop">
-          <svg id="crop-svg" viewBox="0 0 250 150" role="img" aria-label="Crop guide"></svg>
-          <div class="crop-text">
-            <strong id="crop-title">Standard crop</strong>
-            <span class="hint" id="crop-desc"></span>
-            <ol class="steps">
-              <li>Generate, then remove the background (remove.bg).</li>
-              <li>Clean stray pixels around the ears and chin.</li>
-              <li>Crop to the guide and scale down to 250×250.</li>
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="batch-h">
-        <div class="head-row">
-          <h2 id="batch-h">Batch</h2>
-          <div class="batch-controls">
-            <select id="batch-n" aria-label="Number of prompts">
-              <option value="5">5 faces</option>
-              <option value="10" selected>10 faces</option>
-              <option value="25">25 faces</option>
+          <div class="controls">
+            <label for="m-nat-pick">Nationality</label>
+            <div class="ctl-row">
+              <select id="m-nat-pick"></select>
+              <button class="btn small" type="button" id="m-nat-random">Random nationality</button>
+            </div>
+            <label for="m-gender-pick">Gender</label>
+            <select id="m-gender-pick">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="random">Random</option>
             </select>
-            <button class="btn" type="button" id="batch-go">Generate batch</button>
-            <button class="btn" type="button" id="batch-copy" hidden>Copy all</button>
+            <label for="m-min">Minimum age</label>
+            <input id="m-min" type="number" min="18" max="80" inputmode="numeric">
+            <label for="m-max">Maximum age</label>
+            <input id="m-max" type="number" min="18" max="80" inputmode="numeric">
+            <label for="m-ref">Reference date</label>
+            <div class="ctl-row">
+              <input id="m-ref" type="date">
+              <button class="btn small" type="button" id="m-ref-default">FM24 default</button>
+            </div>
+            <span class="ctl-label" id="m-dual-label">Dual nationality</span>
+            <div class="seg" id="m-dual" role="group" aria-labelledby="m-dual-label">
+              <button type="button" data-v="sometimes">Sometimes</button>
+              <button type="button" data-v="always">Always</button>
+              <button type="button" data-v="never">Never</button>
+            </div>
           </div>
-        </div>
-        <p class="hint" id="batch-hint">Makes a list of random faces at once. Locked traits stay the same on every face.</p>
-        <ol class="batch-list" id="batch-list"></ol>
-      </section>
+          <p class="hint">Ages are worked out on the reference date. Change it to match the start date of your FM24 database.</p>
+          <div class="btn-row">
+            <button class="btn" type="button" id="m-reroll-name">Reroll name</button>
+            <button class="btn" type="button" id="m-reroll-face">Reroll face</button>
+            <button class="btn" type="button" id="m-reroll-body">Reroll body</button>
+            <button class="btn" type="button" id="m-reroll-all">Reroll everything</button>
+            <button class="btn ghost" type="button" id="m-reset">Reset</button>
+          </div>
+          <p class="hint"><strong>Generate manager</strong> makes a new person and clears locks. The reroll buttons keep every field you lock.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="mb-h">
+          <div class="head-row">
+            <h2 id="mb-h">Generate multiple</h2>
+            <div class="batch-controls">
+              <select id="m-batch-n" aria-label="Number of managers">
+                <option value="5">5 managers</option>
+                <option value="10" selected>10 managers</option>
+                <option value="25">25 managers</option>
+              </select>
+              <button class="btn" type="button" id="m-batch-go">Generate multiple managers</button>
+            </div>
+          </div>
+          <p class="hint" id="m-batch-hint">Uses the generator settings above. Every manager is saved to History. Open one to edit it.</p>
+          <ol class="card-list" id="m-batch-list"></ol>
+        </section>
+
+        <section class="panel" aria-labelledby="mh-h">
+          <div class="head-row">
+            <h2 id="mh-h">History</h2>
+            <div class="seg" id="m-hist-filter" role="group" aria-label="Show">
+              <button type="button" data-v="all" aria-pressed="true">All</button>
+              <button type="button" data-v="fav" aria-pressed="false">Favorites</button>
+            </div>
+          </div>
+          <p class="hint" id="m-hist-count"></p>
+          <ol class="card-list" id="m-hist-list"></ol>
+          <div class="btn-row">
+            <button class="btn small" type="button" id="m-export-all">Download history (JSON)</button>
+            <button class="btn small" type="button" id="m-export-all-txt">Download history (text)</button>
+            <button class="btn small ghost" type="button" id="m-hist-clear">Clear history</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="panel" aria-labelledby="mp-h">
+          <div class="head-row">
+            <div class="name-head">
+              <h2 id="mp-h">Profile</h2>
+              <p class="mgr-name" id="m-name"></p>
+              <p class="hint" id="m-sub"></p>
+            </div>
+            <button class="btn star" type="button" id="m-fav" aria-pressed="false">☆ Favorite</button>
+          </div>
+          <p class="hint">Edit any field. Editing a field locks it. Locked fields stay the same when you reroll.</p>
+          <div class="slots" id="m-fields"></div>
+          <p class="field-error" id="m-error" role="alert" hidden></p>
+          <div class="btn-row">
+            <button class="btn" type="button" id="m-copy-details">Copy manager details</button>
+            <button class="btn small" type="button" id="m-copy-json">Copy JSON</button>
+            <button class="btn small" type="button" id="m-export-json">Download JSON</button>
+            <button class="btn small" type="button" id="m-export-txt">Download text</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="mf-h">
+          <div class="head-row">
+            <h2 id="mf-h">Face</h2>
+            <button class="btn small" type="button" id="m-reroll-face-2">Reroll face</button>
+          </div>
+          <p class="hint">These are the same traits and options as the Face Prompt Randomizer. <strong>Nationality</strong> here sets appearance (ethnic background), so it can differ from the manager's nationality. Age comes from the profile.</p>
+          <div class="slots" id="m-face-slots"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="mpr-h">
+          <div class="out-top">
+            <h2 id="mpr-h">Face prompt</h2>
+            <div class="seg" id="m-format" role="group" aria-label="Image generator">
+              <button type="button" data-v="plain">ChatGPT / Gemini / Flux</button>
+              <button type="button" data-v="mj">Midjourney</button>
+              <button type="button" data-v="sd">Stable Diffusion</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Prompt</span><button class="btn small" type="button" id="m-copy-prompt">Copy face prompt</button></div>
+            <textarea id="m-prompt" readonly aria-label="Manager face prompt"></textarea>
+          </div>
+          <div class="field" id="m-neg-field">
+            <div class="field-label"><span>Negative prompt</span><button class="btn small" type="button" id="m-copy-neg">Copy negative</button></div>
+            <textarea id="m-negative" readonly aria-label="Manager negative prompt"></textarea>
+          </div>
+          <p class="hint" id="m-neg-note" hidden>The exclusions are already written into the prompt.</p>
+          <div class="head-row">
+            <span class="field-label">Background</span>
+            <div class="seg" id="m-bg" role="group" aria-label="Background color">
+              <button type="button" data-v="light grey">Light grey</button>
+              <button type="button" data-v="white">White</button>
+              <button type="button" data-v="mid grey">Mid grey</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="m-send">Send to Face Randomizer</button>
+          </div>
+          <p class="hint">Sends this face to the Face Prompt Randomizer tab, where you can keep tweaking it. The manager here stays as it is.</p>
+        </section>
+      </div>
     </div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function () {
-  // ---------- helpers ----------
-  const art = w => (/^[aeiou]/i.test(w) ? "an" : "a");
-  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
-  // O(label, phrase, weight, extra): one menu option. phrase defaults to label.
-  const O = (v, p, w = 1, x = {}) => Object.assign({ v, p: p == null ? v : p, w }, x);
-  const group = (spec, key, make) => spec.flatMap(([tag, list]) => list.map(v => Object.assign(make(v), { [key]: tag })));
-
-  // ---------- nationality profiles ----------
-  // skin: allowed skin tiers 1 (palest) to 8 (darkest). eyes / hair: allowed color families.
-  // tex: "yes" = textured hair styles only, "no" = no textured styles, "mix" = everything.
-  const PR = {
-    subSahara:   { skin: [6, 7, 8], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "yes" },
-    horn:        { skin: [5, 6, 7], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "yes" },
-    diaspora:    { skin: [5, 6, 7, 8], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "yes" },
-    nordic:      { skin: [1, 2], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "red"], tex: "no" },
-    westEuro:    { skin: [1, 2, 3], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "darkbrown", "red"], tex: "no" },
-    southEuro:   { skin: [2, 3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "no" },
-    balkan:      { skin: [2, 3, 4], eyes: ["brown", "light", "green", "blue", "grey"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "no" },
-    eastEuro:    { skin: [1, 2, 3], eyes: ["blue", "grey", "green", "light", "brown"], hair: ["blond", "lightbrown", "brown", "darkbrown"], tex: "no" },
-    caucasus:    { skin: [3, 4], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "no" },
-    turkish:     { skin: [3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "no" },
-    rioplata:    { skin: [2, 3, 4], eyes: ["dark", "brown", "light", "green", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "no" },
-    latin:       { skin: [3, 4, 5, 6], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
-    latinMix:    { skin: [3, 4, 5, 6, 7], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown", "brown"], tex: "mix" },
-    brazil:      { skin: [2, 3, 4, 5, 6, 7, 8], eyes: ["dark", "brown", "light", "green", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown", "blond"], tex: "mix" },
-    mideast:     { skin: [3, 4, 5], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "no" },
-    maghreb:     { skin: [3, 4, 5, 6], eyes: ["dark", "brown", "light", "green"], hair: ["black", "darkbrown"], tex: "mix" },
-    eastAsia:    { skin: [2, 3], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "no" },
-    seAsia:      { skin: [3, 4, 5], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "no" },
-    southAsia:   { skin: [4, 5, 6, 7], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
-    centralAsia: { skin: [2, 3, 4], eyes: ["dark", "brown", "light"], hair: ["black", "darkbrown"], tex: "no" },
-    pacific:     { skin: [5, 6, 7], eyes: ["dark", "brown"], hair: ["black", "darkbrown"], tex: "mix" },
-    mixed:       { skin: [3, 4, 5, 6, 7], eyes: ["dark", "brown", "light", "green", "grey", "blue"], hair: ["black", "darkbrown", "brown", "lightbrown"], tex: "mix" }
-  };
-  const NAT = group([
-    ["subSahara", ["Nigerian", "Ghanaian", "Senegalese", "Ivorian", "Cameroonian", "Malian", "Congolese", "Guinean", "Gambian", "Burkinabé", "Kenyan", "Ugandan", "Tanzanian", "South African", "Zambian", "Angolan"]],
-    ["horn", ["Ethiopian", "Eritrean", "Somali", "Sudanese"]],
-    ["diaspora", ["African American", "Black British", "Afro-French", "Black Dutch", "Afro-Brazilian", "Jamaican", "Haitian", "Trinidadian", "Cape Verdean"]],
-    ["nordic", ["Swedish", "Norwegian", "Danish", "Icelandic", "Finnish"]],
-    ["westEuro", ["English", "Irish", "Scottish", "Welsh", "Dutch", "German", "Belgian", "French", "Swiss", "Austrian"]],
-    ["southEuro", ["Spanish", "Portuguese", "Italian", "Greek", "Maltese"]],
-    ["balkan", ["Croatian", "Serbian", "Albanian", "Bosnian", "Slovenian", "Montenegrin", "Kosovar", "North Macedonian"]],
-    ["eastEuro", ["Polish", "Ukrainian", "Russian", "Czech", "Slovak", "Romanian", "Hungarian", "Lithuanian", "Bulgarian"]],
-    ["caucasus", ["Georgian", "Armenian", "Azerbaijani"]],
-    ["turkish", ["Turkish"]],
-    ["rioplata", ["Argentine", "Uruguayan"]],
-    ["latin", ["Mexican", "Peruvian", "Chilean", "Ecuadorian", "Paraguayan", "Bolivian"]],
-    ["latinMix", ["Colombian", "Venezuelan", "Panamanian", "Costa Rican"]],
-    ["brazil", ["Brazilian"]],
-    ["mideast", ["Saudi", "Iraqi", "Lebanese", "Iranian", "Syrian", "Jordanian", "Qatari", "Emirati"]],
-    ["maghreb", ["Moroccan", "Algerian", "Tunisian", "Egyptian"]],
-    ["eastAsia", ["Japanese", "South Korean", "Chinese"]],
-    ["seAsia", ["Vietnamese", "Thai", "Indonesian", "Filipino", "Malaysian"]],
-    ["southAsia", ["Indian", "Pakistani", "Bangladeshi"]],
-    ["centralAsia", ["Kazakh", "Uzbek"]],
-    ["pacific", ["Samoan", "Tongan", "Fijian", "Maori"]],
-    ["mixed", ["mixed-race"]]
-  ], "prof", v => O(v));
-
-  // ---------- trait lists ----------
-  const AGES = Array.from({ length: 33 }, (_, i) => 18 + i).map(a =>
-    O(String(a), null, a >= 21 && a <= 31 ? 3 : a <= 35 ? 2 : 1));
-
-  const SKIN = group([
-    [1, ["porcelain", "very fair", "pale", "rosy fair", "ivory", "fair with pink undertones"]],
-    [2, ["fair", "fair freckled", "light", "light beige", "sandy beige", "fair, lightly tanned"]],
-    [3, ["light warm beige", "light golden", "light olive", "medium beige", "sun-kissed light"]],
-    [4, ["olive", "medium olive", "golden olive", "light tan", "deep olive"]],
-    [5, ["tan", "golden tan", "warm tan", "sun-tanned", "caramel", "honey"]],
-    [6, ["light brown", "honey brown", "warm medium brown", "copper brown", "bronze", "reddish brown"]],
-    [7, ["medium brown", "chestnut brown", "rich brown", "deep brown", "mahogany", "cool brown"]],
-    [8, ["dark brown", "very dark", "espresso", "deep ebony", "rich dark brown", "deep cool brown"]]
-  ], "tier", v => O(v, `${v} skin with natural texture and visible pores`));
-
-  const EYES = group([
-    ["dark", ["very dark brown", "almost-black", "deep brown", "dark brown", "dark chocolate brown", "espresso brown"]],
-    ["brown", ["brown", "warm brown", "medium brown", "chestnut brown", "light brown", "golden brown", "coffee brown"]],
-    ["light", ["amber", "honey", "hazel", "light hazel", "golden hazel", "brown-hazel", "green-hazel"]],
-    ["green", ["green", "olive green", "pale green", "moss green", "grey-green", "jade green"]],
-    ["grey", ["grey", "steel grey", "blue-grey", "slate grey", "silver grey"]],
-    ["blue", ["blue", "light blue", "pale blue", "ice blue", "deep blue", "blue-green", "sky blue"]]
-  ], "fam", v => O(v, `${v} eyes`, v === "dark brown" || v === "brown" ? 2 : 1));
-
-  const HAIRC = group([
-    ["black", ["jet-black", "black", "soft black", "blue-black"]],
-    ["darkbrown", ["dark brown", "espresso brown", "dark chocolate brown", "dark ash brown"]],
-    ["brown", ["brown", "medium brown", "chestnut brown", "warm brown", "mousy brown"]],
-    ["lightbrown", ["light brown", "ash brown", "honey brown", "light ash brown"]],
-    ["blond", ["dirty-blond", "dark blond", "sandy blond", "golden blond", "ash blond", "light blond", "platinum blond"]],
-    ["red", ["strawberry blond", "ginger", "copper red", "auburn", "dark auburn"]],
-    ["dyed", ["bleached blond", "dyed platinum", "dyed copper"]]
-  ], "fam", v => O(v, null, v.startsWith("bleached") || v.startsWith("dyed") ? 0.3 : 1)).concat([
-    O("greying dark", null, 1, { fam: "grey", minAge: 30 }),
-    O("salt-and-pepper", null, 1, { fam: "grey", minAge: 33 }),
-    O("steel grey", null, 1, { fam: "grey", minAge: 40 }),
-    O("silver-grey", null, 1, { fam: "grey", minAge: 44 }),
-    O("white-grey", null, 1, { fam: "grey", minAge: 48 })
-  ]);
-
-  // tex: textured-hair style. str: straight/wavy-hair style. crop: "long" or "wide" changes the framing.
-  const H = (v, p, x = {}) => O(v, p, 1, x);
-  const HAIR = [
-    H("buzz cut", "{c} hair in a short buzz cut"),
-    H("induction cut", "{c} hair shaved to a very short induction cut"),
-    H("skin fade", "{c} hair in a skin fade with a short top"),
-    H("crew cut", "{c} hair in a crew cut"),
-    H("Caesar cut", "{c} hair in a Caesar cut"),
-    H("textured crop", "{c} hair in a short textured crop"),
-    H("taper fade", "{c} hair in a taper fade with a short top"),
-    H("burst fade", "{c} hair in a burst fade"),
-    H("drop fade", "{c} hair in a drop fade with a longer top"),
-    H("curly top, mid fade", "curly {c} hair on top with a mid fade"),
-    H("faux hawk", "{c} hair styled into a faux hawk"),
-    H("short mohawk", "{c} hair in a short mohawk with shaved sides"),
-    H("shoulder-length curls", "shoulder-length curly {c} hair", { crop: "long" }),
-    H("curly mop", "a thick mop of {c} curls"),
-    H("tight cropped curls", "tight {c} curls cropped close to the head"),
-    H("receding hairline", "short {c} hair with a receding hairline"),
-    H("thinning crown", "short, thinning {c} hair"),
-    H("horseshoe balding", "a nearly bald head with a short {c} horseshoe of hair"),
-    H("shaved bald", "a shaved bald head"),
-    H("shaved with stubble", "a shaved head with a {c} stubble shadow"),
-    H("French crop", "{c} hair in a French crop with a short blunt fringe", { str: true }),
-    H("Ivy League", "{c} hair in a neat Ivy League cut", { str: true }),
-    H("quiff", "{c} hair styled up in a quiff", { str: true }),
-    H("textured quiff", "{c} hair in a messy textured quiff", { str: true }),
-    H("pompadour", "{c} hair in a pompadour", { str: true }),
-    H("modern mullet", "{c} hair in a modern mullet, short at the front and sides", { str: true }),
-    H("Edgar cut", "{c} hair in an Edgar cut with a blunt straight fringe and faded sides", { str: true }),
-    H("mop top", "{c} hair in a shaggy mop top", { str: true }),
-    H("curtains", "{c} hair parted in the middle in curtains", { str: true }),
-    H("chin-length middle part", "chin-length {c} hair parted in the middle", { str: true }),
-    H("side part", "short {c} hair with a neat side part", { str: true }),
-    H("comb-over fade", "{c} hair combed over with a faded side", { str: true }),
-    H("slicked-back undercut", "{c} hair slicked back in an undercut", { str: true }),
-    H("wet-look slick back", "{c} hair slicked straight back with wet-look gel", { str: true }),
-    H("short spikes", "short {c} hair styled into spikes", { str: true }),
-    H("messy fringe", "short {c} hair with a messy fringe", { str: true }),
-    H("long side fringe", "{c} hair with a long side-swept fringe", { str: true }),
-    H("messy medium-length", "messy medium-length {c} hair", { str: true }),
-    H("wavy medium-length", "wavy medium-length {c} hair", { str: true }),
-    H("hair flowing back", "{c} hair flowing back to the nape of the neck", { str: true }),
-    H("man bun", "{c} hair tied up in a man bun", { str: true }),
-    H("top knot, undercut", "{c} hair tied in a top knot with an undercut", { str: true }),
-    H("low ponytail", "long {c} hair tied back in a low ponytail", { str: true }),
-    H("half-up, shoulder-length", "shoulder-length {c} hair, half tied up", { str: true, crop: "long" }),
-    H("shoulder-length straight", "straight shoulder-length {c} hair", { str: true, crop: "long" }),
-    H("shoulder-length waves", "shoulder-length wavy {c} hair", { str: true, crop: "long" }),
-    H("short afro", "a short {c} afro", { tex: true }),
-    H("medium afro", "a medium-sized {c} afro", { tex: true }),
-    H("tapered afro", "a {c} afro with tapered sides", { tex: true }),
-    H("large afro", "a large rounded {c} afro", { tex: true, crop: "wide" }),
-    H("high-top fade", "a {c} high-top fade", { tex: true }),
-    H("flat-top", "{c} hair in a flat-top", { tex: true }),
-    H("temple fade, edge-up", "a short {c} cut with a temple fade and a sharp edge-up", { tex: true }),
-    H("buzz cut, shaved line", "a {c} buzz cut with a line shaved in", { tex: true }),
-    H("360 waves", "{c} 360 waves with a low fade", { tex: true }),
-    H("cornrows", "{c} hair in tight cornrows", { tex: true }),
-    H("cornrows, faded sides", "{c} cornrows with faded sides", { tex: true }),
-    H("zigzag cornrows", "{c} cornrows braided in a zigzag pattern", { tex: true }),
-    H("short braids, fade", "short {c} braids with a fade", { tex: true }),
-    H("box braids tied back", "{c} box braids tied back", { tex: true }),
-    H("shoulder-length braids", "shoulder-length {c} braids", { tex: true, crop: "long" }),
-    H("short twists", "short {c} twists", { tex: true }),
-    H("sponge twists, fade", "{c} sponge twists on top with a fade", { tex: true }),
-    H("finger coils", "{c} finger coils", { tex: true }),
-    H("short dreadlocks", "short {c} dreadlocks", { tex: true }),
-    H("freeform locs", "short freeform {c} locs", { tex: true }),
-    H("locs tied up", "{c} dreadlocks tied up on top of the head", { tex: true }),
-    H("long locs tied back", "long {c} dreadlocks tied back", { tex: true }),
-    H("shoulder-length dreadlocks", "shoulder-length {c} dreadlocks", { tex: true, crop: "long" })
-  ];
-
-  const FACIAL = [
-    O("clean-shaven", "a clean-shaven face", 6),
-    O("freshly shaved", "a freshly shaved face with a faint shadow", 2),
-    O("five o'clock shadow", "a {c} five o'clock shadow", 4),
-    O("light stubble", "light {c} stubble", 6),
-    O("patchy stubble", "patchy {c} stubble", 2),
-    O("heavy stubble", "heavy {c} stubble", 4, { minAge: 20 }),
-    O("designer stubble", "neatly trimmed {c} designer stubble", 3, { minAge: 20 }),
-    O("short boxed beard", "a short, neatly trimmed {c} beard", 3, { minAge: 20 }),
-    O("medium boxed beard", "a medium-length boxed {c} beard", 2, { minAge: 22 }),
-    O("full beard", "a full, thick {c} beard", 2, { minAge: 22 }),
-    O("long full beard", "a long, full {c} beard", 1, { minAge: 24 }),
-    O("bushy beard", "a bushy, untamed {c} beard", 1, { minAge: 24 }),
-    O("thin patchy beard", "a thin, patchy {c} beard", 1),
-    O("faded beard", "a {c} beard faded into the sideburns", 1, { minAge: 20 }),
-    O("beard with shaved lines", "a short {c} beard with sharp shaved lines", 1, { minAge: 20 }),
-    O("thin chinstrap", "a thin {c} chinstrap beard", 1),
-    O("chinstrap and mustache", "a {c} chinstrap beard and mustache", 1),
-    O("jawline beard", "a short {c} beard along the jawline only", 1),
-    O("short beard, long sideburns", "a short {c} beard with long sideburns", 1, { minAge: 22 }),
-    O("Garibaldi", "a wide, rounded {c} Garibaldi beard", 1, { minAge: 26 }),
-    O("ducktail", "a {c} ducktail beard", 1, { minAge: 26 }),
-    O("goatee", "a {c} goatee", 1),
-    O("circle beard", "a {c} circle beard", 1),
-    O("extended goatee", "an extended {c} goatee", 1),
-    O("Van Dyke", "a {c} Van Dyke beard", 1, { minAge: 22 }),
-    O("anchor beard", "a {c} anchor beard", 1, { minAge: 22 }),
-    O("Balbo", "a {c} Balbo beard", 1, { minAge: 22 }),
-    O("soul patch", "a small {c} soul patch", 1),
-    O("chin tuft", "a small tuft of {c} hair on the chin", 1),
-    O("pencil mustache", "a {c} pencil mustache", 1),
-    O("thin mustache", "a thin {c} mustache", 1),
-    O("thick mustache", "a thick {c} mustache", 1, { minAge: 22 }),
-    O("chevron mustache", "a {c} chevron mustache", 1, { minAge: 24 }),
-    O("horseshoe mustache", "a {c} horseshoe mustache", 1, { minAge: 26 }),
-    O("mustache and stubble", "a {c} mustache over light stubble", 1),
-    O("mustache and soul patch", "a {c} mustache and soul patch", 1),
-    O("long sideburns", "long {c} sideburns and a shaved chin", 1),
-    O("mutton chops", "{c} mutton chop sideburns", 1, { minAge: 26 }),
-    O("stubble flecked grey", "{c} stubble flecked with grey", 1, { minAge: 32 }),
-    O("beard with grey streaks", "a short {c} beard with grey streaks", 1, { minAge: 34 }),
-    O("teenage fuzz", "faint, wispy facial hair", 2, { maxAge: 21 })
-  ];
-
-  const FACE = [
-    ["oval", "an oval face"], ["oval, strong jaw", "an oval face with a strong jawline"], ["long oval", "a long oval face"],
-    ["soft oval", "a softly rounded oval face"], ["oval, high forehead", "an oval face with a high forehead"],
-    ["oval, receding chin", "an oval face with a slightly receding chin"], ["square", "a square face"],
-    ["square-jawed", "a square-jawed face"], ["broad square", "a broad, square face"],
-    ["square, heavy brow", "a square face with a heavy brow"], ["square, low forehead", "a square face with a low forehead"],
-    ["rectangular", "a rectangular face"], ["rectangular, long chin", "a rectangular face with a long chin"],
-    ["round", "a round face"], ["round, soft cheeks", "a round face with soft cheeks"],
-    ["long and narrow", "a long, narrow face"], ["oblong", "an oblong face"],
-    ["narrow, hollow cheeks", "a narrow face with hollow cheeks"], ["heart-shaped", "a heart-shaped face"],
-    ["heart, narrow chin", "a heart-shaped face with a narrow chin"],
-    ["inverted triangle", "an inverted-triangle face with a wide forehead"],
-    ["triangular, wide jaw", "a triangular face with a wide jaw"], ["diamond", "a diamond-shaped face"],
-    ["diamond, cheekbones", "a diamond-shaped face with prominent cheekbones"], ["angular", "an angular face"],
-    ["angular, high cheekbones", "an angular face with high cheekbones"], ["lantern-jawed", "a long, lantern-jawed face"],
-    ["chiselled", "a chiselled face with a sharp jawline"], ["broad", "a broad face"],
-    ["broad, flat cheekbones", "a broad face with flat cheekbones"], ["wide-cheeked", "a wide-cheeked face"],
-    ["compact, short chin", "a compact face with a short chin"], ["long, pointed chin", "a long face with a pointed chin"],
-    ["long, jutting chin", "a long face with a strong, jutting chin"], ["wide, flat chin", "a wide face with a flat chin"],
-    ["boyish round", "a boyish, rounded face", { maxAge: 28 }], ["baby-faced", "a baby face with soft features", { maxAge: 25 }],
-    ["rugged", "a rugged, weathered face", { minAge: 28 }], ["slightly asymmetrical", "a slightly asymmetrical face"],
-    ["full", "a full, fleshy face"]
-  ].map(([v, p, x]) => O(v, p, 1, x || {}));
-
-  const NOSE = ["straight narrow", "straight medium-width", "long straight", "short straight", "broad", "wide flat",
-    "broad flat-bridged", "hooked", "aquiline", "prominent Roman", "Greek", "small button", "small upturned", "snub",
-    "upturned", "bulbous-tipped", "round-tipped", "pointed", "thin pointed", "slightly crooked",
-    "previously broken, slightly crooked", "flattened boxer's", "bumpy-bridged", "high-bridged", "low-bridged",
-    "wide-nostrilled", "narrow-nostrilled", "fleshy", "large", "small", "long", "wide", "Nubian", "droopy-tipped",
-    "sharp narrow-bridged", "slightly off-centre", "prominent-bridged", "short wide", "long thin", "hawk-like", "ski-slope"
-  ].map(v => O(v, `${art(v)} ${v} nose`));
-
-  const BROWS = ["thick straight", "thin", "bushy", "softly arched", "heavy low-set", "high-arched", "flat", "sharply angled",
-    "S-curved", "nearly joined", "sparse", "patchy", "light fair", "dark thick", "neatly groomed", "ungroomed", "wide-set",
-    "close-set", "short", "long", "tapered", "rounded", "low straight", "thick angular", "faint", "downturned", "upturned",
-    "uneven", "wiry", "full", "bold", "neat thin", "slightly furrowed", "peaked", "bushy unkempt", "medium-thick natural",
-    "soft straight", "slightly raised", "heavy", "fine"
-  ].map(v => O(v, `${v} eyebrows`)).concat([O("heavy brow ridge", "heavy eyebrows over a strong brow ridge")]);
-
-  const BUILD = [
-    ["lean"], ["very lean"], ["gaunt"], ["angular"], ["chiselled"], ["sharp"], ["well-defined"], ["athletic"], ["rugged"],
-    ["weathered", { minAge: 30 }], ["sun-weathered", { minAge: 30 }], ["soft"], ["boyish", { maxAge: 26 }],
-    ["youthful", { maxAge: 26 }], ["fresh-faced", { maxAge: 26 }], ["baby-faced", { maxAge: 23 }], ["full-cheeked"],
-    ["chubby-cheeked"], ["heavy-set"], ["broad"], ["fleshy"], ["hollow-cheeked"], ["high-cheekboned"], ["strong-boned"],
-    ["fine-boned"], ["delicate"], ["coarse"], ["square-boned"], ["wide-boned"], ["compact"], ["symmetrical"],
-    ["slightly asymmetrical"], ["tough"], ["mature", { minAge: 30 }], ["worn", { minAge: 33 }], ["sharp-jawed"], ["heavy"], ["bony"]
-  ].map(([v, x]) => O(v, `${v} features`, 1, x || {}));
-
-  const EXPR = [
-    ["neutral", "a neutral expression", 6], ["slight smile", "a slight closed-mouth smile", 5], ["serious", "a serious expression", 4],
-    ["relaxed", "a relaxed expression", 2], ["confident half-smile", "a confident half-smile", 2], ["broad smile", "a broad smile showing teeth"],
-    ["wide grin", "a wide grin"], ["smirk", "a smirk"], ["calm", "a calm expression"], ["focused", "a focused expression"],
-    ["stern", "a stern expression"], ["intense stare", "an intense stare"], ["determined", "a determined expression"],
-    ["friendly", "a friendly expression"], ["warm smile", "a warm smile"], ["shy smile", "a shy smile"], ["bored", "a bored expression"],
-    ["tired", "a tired expression"], ["proud", "a proud expression"], ["cocky", "a cocky expression"], ["deadpan", "a deadpan expression"],
-    ["pensive", "a pensive expression"], ["unimpressed", "an unimpressed look"], ["slightly amused", "a slightly amused look"],
-    ["mischievous grin", "a mischievous grin"], ["gentle", "a gentle expression"], ["content", "a contented expression"],
-    ["solemn", "a solemn expression"], ["steely gaze", "a steely gaze"], ["cheerful", "a cheerful expression"],
-    ["toothy grin", "a toothy grin"], ["tight-lipped", "a tight-lipped expression"], ["hint of a smile", "the hint of a smile"],
-    ["composed", "a composed expression"], ["alert", "an alert expression"], ["earnest", "an earnest expression"],
-    ["stoic", "a stoic expression"], ["sceptical", "a sceptical look"], ["satisfied smile", "a satisfied smile"],
-    ["slightly nervous", "a slightly nervous expression"]
-  ].map(([v, p, w]) => O(v, p, w || 1));
-
-  const EXTRA = [
-    ["none", "", 35], ["freckles", "light freckles across the nose and cheeks"], ["eyebrow scar", "a small scar through one eyebrow"],
-    ["cheek mole", "a small mole on one cheek"], ["protruding ears", "slightly protruding ears"], ["cleft chin", "a cleft chin"],
-    ["acne scarring", "light acne scarring on the cheeks"], ["eyebrow slit", "a shaved slit in one eyebrow"],
-    ["laugh lines", "faint laugh lines around the eyes", 1, 28], ["teeth gap", "a small gap between the front teeth"],
-    ["chipped tooth", "a slightly chipped front tooth"], ["chin scar", "a small scar on the chin"],
-    ["lip scar", "a small scar on the upper lip"], ["forehead scar", "a faint scar on the forehead"],
-    ["cauliflower ear", "a slightly cauliflowered ear"], ["dark circles", "dark circles under the eyes"],
-    ["crow's feet", "crow's feet at the corners of the eyes", 1, 32], ["forehead lines", "lines across the forehead", 1, 30],
-    ["deep smile lines", "deep lines running from the nose to the mouth", 1, 35], ["dimples", "dimples in both cheeks"],
-    ["single dimple", "a dimple in one cheek"], ["beauty mark", "a beauty mark near the lip"],
-    ["temple birthmark", "a small birthmark on the temple"], ["rosy cheeks", "naturally rosy cheeks"],
-    ["sunburnt nose", "a lightly sunburnt nose"], ["vitiligo", "small vitiligo patches near the eyes"],
-    ["neck tattoo", "a small tattoo on the side of the neck just above the collar"], ["heavy-lidded eyes", "heavy-lidded eyes"],
-    ["deep-set eyes", "deep-set eyes"], ["wide-set eyes", "wide-set eyes"], ["close-set eyes", "close-set eyes"],
-    ["hooded eyes", "hooded eyes"], ["Adam's apple", "a prominent Adam's apple"], ["thick neck", "a thick, muscular neck"],
-    ["large ears", "large ears"], ["small ears", "small, close-set ears"], ["slight overbite", "a slight overbite"],
-    ["prominent chin", "a prominent chin"], ["weak chin", "a weak chin"], ["pockmarks", "faint pockmarks on the cheeks"],
-    ["under-eye bags", "slight bags under the eyes", 1, 35], ["grey at temples", "a few grey hairs at the temples", 1, 33]
-  ].map(([v, p, w, minAge]) => O(v, p, w || 1, minAge ? { minAge } : {}));
-
-  // Suit jacket. Plain colors are written "a/an {color} suit"; the rest carry their own phrase.
-  const SUIT = [
-    ["navy", 6], ["midnight navy", 3], ["charcoal", 5], ["dark grey", 4], ["mid grey", 3], ["light grey", 2], ["black", 4],
-    ["royal blue"], ["cobalt blue"], ["petrol blue"], ["slate blue"], ["powder blue"], ["dark green"], ["bottle green"],
-    ["olive"], ["sage green"], ["burgundy"], ["maroon"], ["plum"], ["brown"], ["chocolate brown"], ["tan"], ["camel"],
-    ["beige"], ["sand"], ["cream"], ["white"]
-  ].map(([v, w]) => O(v, `${art(v)} ${v} suit`, w || 1)).concat([
-    O("navy pinstripe", "a navy pinstripe suit", 2),
-    O("charcoal pinstripe", "a charcoal pinstripe suit", 2),
-    O("grey chalk-stripe", "a grey chalk-stripe suit"),
-    O("Prince of Wales check", "a grey Prince of Wales check suit"),
-    O("blue glen check", "a blue glen check suit"),
-    O("grey houndstooth", "a grey houndstooth suit"),
-    O("navy windowpane check", "a navy windowpane check suit"),
-    O("grey herringbone", "a grey herringbone suit"),
-    O("brown tweed", "a brown tweed suit"),
-    O("grey tweed", "a grey tweed suit"),
-    O("charcoal three-piece", "a charcoal three-piece suit with a waistcoat", 2),
-    O("navy three-piece", "a navy three-piece suit with a waistcoat", 2),
-    O("grey three-piece", "a grey three-piece suit with a waistcoat"),
-    O("navy double-breasted", "a navy double-breasted suit"),
-    O("black velvet jacket", "a black velvet suit jacket"),
-    O("midnight blue velvet jacket", "a midnight blue velvet suit jacket"),
-    O("black tuxedo", "a black tuxedo with satin lapels"),
-    O("white dinner jacket", "a white dinner jacket")
-  ]);
-
-  // What shows at the collar under the jacket.
-  const TIE = (shirt, tie, w = 1) => O(`${shirt} shirt, ${tie} tie`, `a crisp ${shirt} shirt and ${art(tie)} ${tie} tie`, w);
-  const NECK = [
-    TIE("white", "navy", 6), TIE("white", "black", 4), TIE("white", "burgundy", 3), TIE("white", "red", 2), TIE("white", "silver", 2),
-    TIE("white", "dark green"), TIE("white", "royal blue"), TIE("white", "gold"), TIE("white", "orange"), TIE("white", "teal"),
-    TIE("white", "purple"), TIE("white", "striped navy and white"), TIE("white", "navy polka-dot"), TIE("white", "paisley"),
-    TIE("white", "knitted navy"), TIE("white", "brown knitted"), TIE("white", "skinny black"), TIE("white", "grey"),
-    TIE("light blue", "navy", 4), TIE("light blue", "burgundy", 2), TIE("light blue", "yellow"), TIE("light blue", "grey"),
-    TIE("light blue", "striped"), TIE("pale pink", "navy"), TIE("pale pink", "grey"), TIE("lavender", "purple"),
-    TIE("black", "black"), TIE("black", "silver"), TIE("grey", "black"),
-    O("white shirt, black bow tie", "a crisp white shirt and a black bow tie"),
-    O("light blue shirt, navy bow tie", "a light blue shirt and a navy bow tie"),
-    O("white shirt, open collar", "an open-collared white shirt with no tie", 3),
-    O("light blue shirt, open collar", "an open-collared light blue shirt with no tie", 2),
-    O("black shirt, open collar", "an open-collared black shirt with no tie"),
-    O("white shirt, buttoned up, no tie", "a white shirt buttoned to the top with no tie"),
-    O("white grandad collar", "a white grandad-collar shirt"),
-    O("black turtleneck", "a fine black turtleneck"),
-    O("grey turtleneck", "a fine grey turtleneck"),
-    O("navy turtleneck", "a fine navy turtleneck"),
-    O("cream turtleneck", "a fine cream turtleneck"),
-    O("white T-shirt", "a plain white crew-neck T-shirt"),
-    O("black T-shirt", "a plain black crew-neck T-shirt")
-  ];
-
-  // ---------- slots ----------
-  const P = t => PR[NAT_BY[t.eth].prof];
-  const SLOTS = [
-    { k: "eth", label: "Nationality", opts: NAT },
-    { k: "age", label: "Age", opts: AGES },
-    { k: "skin", label: "Skin", opts: SKIN, ok: (o, p) => p.skin.includes(o.tier) },
-    { k: "eyes", label: "Eyes", opts: EYES, ok: (o, p) => p.eyes.includes(o.fam) },
-    { k: "hairc", label: "Hair color", opts: HAIRC, ok: (o, p) => o.fam === "grey" || o.fam === "dyed" || p.hair.includes(o.fam) },
-    { k: "hair", label: "Hair", opts: HAIR, ok: (o, p) => !(p.tex === "no" && o.tex) && !(p.tex === "yes" && o.str) },
-    { k: "facial", label: "Facial hair", opts: FACIAL },
-    { k: "face", label: "Face shape", opts: FACE },
-    { k: "nose", label: "Nose", opts: NOSE },
-    { k: "brows", label: "Eyebrows", opts: BROWS },
-    { k: "build", label: "Facial build", opts: BUILD },
-    { k: "expr", label: "Expression", opts: EXPR },
-    { k: "extra", label: "Detail", opts: EXTRA },
-    { k: "suit", label: "Suit", opts: SUIT },
-    { k: "neck", label: "Shirt & tie", opts: NECK }
-  ];
-  const NAT_BY = Object.fromEntries(NAT.map(o => [o.v, o]));
-  const BY = Object.fromEntries(SLOTS.map(s => [s.k, Object.fromEntries(s.opts.map(o => [o.v, o]))]));
-
-  function poolOf(s, t) {
-    const age = +t.age;
-    return s.opts.filter(o =>
-      (o.minAge == null || age >= o.minAge) &&
-      (o.maxAge == null || age <= o.maxAge) &&
-      (!s.ok || s.ok(o, P(t))));
-  }
-  function pickW(opts) {
-    let r = Math.random() * opts.reduce((a, o) => a + o.w, 0);
-    for (const o of opts) { r -= o.w; if (r < 0) return o.v; }
-    return opts[opts.length - 1].v;
-  }
-
-  // ---------- state ----------
-  const state = { t: {}, locked: new Set(), format: "plain", bg: "light grey" };
-
-  function roll(t, locked) {
-    for (const s of SLOTS) {
-      if (!locked.has(s.k) || t[s.k] == null) t[s.k] = pickW(poolOf(s, t));
-    }
-    return t;
-  }
-  function repairAfter(key) {
-    const start = SLOTS.findIndex(s => s.k === key) + 1;
-    for (const s of SLOTS.slice(start)) {
-      if (state.locked.has(s.k)) continue;
-      const pool = poolOf(s, state.t);
-      if (!pool.some(o => o.v === state.t[s.k])) state.t[s.k] = pickW(pool);
-    }
-  }
-
-  // ---------- prompt ----------
-  const NEG = ["hat", "cap", "headband", "sunglasses", "glasses", "earrings", "jewelry", "text", "watermark", "logo", "hands",
-    "tilted head", "three-quarter view", "profile view", "airbrushed skin", "smooth plastic skin", "beauty filter",
-    "blur", "bokeh", "green tint", "color cast", "overexposed", "cartoon", "painting", "CGI", "extra people", "football shirt", "jersey", "sportswear"];
-
-  function build(t) {
-    const L = k => BY[k][t[k]];
-    const h = L("hair"), hc = L("hairc"), ex = L("extra");
-    const crop = h.crop || "standard";
-    const beardC = hc.fam === "dyed" ? "natural-coloured" : t.hairc;
-    const hairP = h.p.replace("{c}", t.hairc);
-    const facialP = L("facial").p.replace("{c}", beardC);
-    let s = `Ultra-realistic close-up headshot photograph of ${t.age === "18" ? "an" : "a"} ${t.age}-year-old ${t.eth} male professional footballer. `;
-    s += `He has ${L("face").p}, ${L("build").p}, ${L("skin").p}, ${L("nose").p}, ${L("brows").p} and ${L("eyes").p}. `;
-    s += `He has ${hairP} and ${facialP}${ex.v === "none" ? "" : `, plus ${ex.p}`}. `;
-    s += `Wearing ${L("expr").p}. `;
-    s += "Head perfectly straight-on facing the camera, eyes level and horizontal, looking directly into the lens. ";
-    const outfit = `${L("suit").p} over ${L("neck").p}`;
-    s += `He is dressed in ${outfit}. `;
-    const nv = t.neck;
-    const top = /turtleneck|T-shirt/.test(nv) ? "the neckline"
-      : / tie$/.test(nv) && !/no tie$/.test(nv) ? "the shirt collar, the tie knot" : "the shirt collar";
-    if (crop === "long") s += `Square crop: top of the hair near the top edge, face centered with equal space on both sides, frame ends at shoulder height so the hair is not cut off, showing ${top} and the top of the suit lapels. `;
-    else if (crop === "wide") s += `Square crop with the whole hairstyle inside the frame: equal empty space above the hair and below the chin, face centered horizontally, showing just ${top} and the top of the suit lapels. `;
-    else s += `Tight square crop: top of the hair almost touching the top edge, face centered with equal space between each ear and the side of the frame, frame ends just below the chin showing only ${top} and the edge of the suit lapels. `;
-    s += `Plain flat solid ${state.bg} background, soft even frontal studio lighting, no color cast, sharp focus, 85mm lens, f/8, high resolution, 1:1 square image.`;
-
-    let prompt = s, negative = NEG.join(", ");
-    if (state.format === "plain") prompt = s + ` Do not include: ${negative}.`;
-    else if (state.format === "mj") prompt = s + ` --ar 1:1 --style raw --no ${negative}`;
-    return { prompt, negative, crop };
-  }
-
-  // ---------- crop guide ----------
-  const CROP = {
-    standard: ["Standard crop", "Top of the hair at the top edge, equal space beside each ear, 2 to 3 px of space below the chin with a bit of collar showing."],
-    long: ["Long-hair crop", "Hair would get cut at the chin, so the frame ends at the bottom of the hair or at shoulder height, whichever is higher."],
-    wide: ["Big-hair crop", "Keep the whole hairstyle in frame. Leave the same empty space above the hair as below the chin so the face stays centered."]
-  };
-  function cropSvg(mode) {
-    const L = 'stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"';
-    const T = 'fill="var(--muted)" font-size="10" font-family="Inter, sans-serif"';
-    const skin = 'fill="var(--chip)" stroke="var(--fg)" stroke-width="1.2"';
-    const hair = 'fill="var(--fg)" opacity="0.85"';
-    const shirt = 'fill="var(--accent)" opacity="0.8"';
-    const collar = 'fill="var(--surface)" stroke="var(--fg)" stroke-width="0.8"';
-    const tie = 'fill="var(--fg)"';
-    let g = "", lines = "";
-    if (mode === "standard") {
-      g = `<path d="M60 136 L64 128 Q75 133 86 128 L90 136 Z" ${shirt}/>
-        <rect x="66" y="112" width="18" height="20" ${skin}/>
-        <path d="M65 129 L75 136 L85 129 Z" ${collar}/><path d="M73.5 131 L76.5 131 L77 136 L73 136 Z" ${tie}/>
-        <ellipse cx="38" cy="78" rx="5" ry="9" ${skin}/><ellipse cx="112" cy="78" rx="5" ry="9" ${skin}/>
-        <ellipse cx="75" cy="76" rx="35" ry="47" ${skin}/>
-        <path d="M40 66 Q40 18 75 18 Q110 18 110 66 Q104 40 75 38 Q46 40 40 66 Z" ${hair}/>`;
-      lines = `<line x1="10" y1="18" x2="150" y2="18" ${L}/><text x="156" y="21" ${T}>top of hair</text>
-        <line x1="10" y1="126" x2="150" y2="126" ${L}/><text x="156" y="129" ${T}>2–3 px below chin</text>
-        <text x="156" y="80" ${T}>equal space</text><text x="156" y="92" ${T}>beside ears</text>`;
-    } else if (mode === "long") {
-      g = `<path d="M22 136 Q26 118 52 114 L98 114 Q124 118 128 136 Z" ${shirt}/>
-        <path d="M42 50 L38 122 L54 122 L52 60 Z" ${hair}/><path d="M108 50 L112 122 L96 122 L98 60 Z" ${hair}/>
-        <rect x="67" y="96" width="16" height="20" ${skin}/>
-        <path d="M64 115 L75 132 L86 115 Z" ${collar}/><path d="M73 118 L77 118 L78 136 L72 136 Z" ${tie}/>
-        <ellipse cx="75" cy="64" rx="29" ry="39" ${skin}/>
-        <path d="M44 62 Q42 18 75 18 Q108 18 106 62 Q100 34 75 32 Q50 34 44 62 Z" ${hair}/>`;
-      lines = `<line x1="10" y1="18" x2="150" y2="18" ${L}/><text x="156" y="21" ${T}>top of hair</text>
-        <line x1="10" y1="122" x2="150" y2="122" ${L}/><text x="156" y="125" ${T}>bottom of hair /</text><text x="156" y="137" ${T}>shoulder height</text>`;
-    } else {
-      g = `<path d="M58 136 L62 128 Q75 133 88 128 L92 136 Z" ${shirt}/>
-        <circle cx="75" cy="62" r="46" ${hair}/>
-        <rect x="67" y="102" width="16" height="26" ${skin}/>
-        <path d="M64 128 L75 136 L86 128 Z" ${collar}/><path d="M73.5 131 L76.5 131 L77 136 L73 136 Z" ${tie}/>
-        <ellipse cx="75" cy="80" rx="27" ry="36" ${skin}/>`;
-      lines = `<line x1="10" y1="16" x2="150" y2="16" ${L}/><text x="156" y="19" ${T}>top of hair</text>
-        <line x1="10" y1="116" x2="150" y2="116" ${L}/><text x="156" y="119" ${T}>chin</text>
-        <text x="156" y="62" ${T}>same gap above</text><text x="156" y="74" ${T}>hair and below chin</text>`;
-    }
-    return `<rect x="15" y="16" width="120" height="120" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-      <clipPath id="sq"><rect x="15" y="16" width="120" height="120"/></clipPath>
-      <g clip-path="url(#sq)">${g}</g>${lines}`;
-  }
-
-  // ---------- render ----------
-  const $ = id => document.getElementById(id);
-  const LOCK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  const LOCK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
-
-  function renderSlots() {
-    const box = $("slots");
-    box.innerHTML = "";
-    for (const s of SLOTS) {
-      const row = document.createElement("div");
-      const locked = state.locked.has(s.k);
-      row.className = "slot" + (locked ? " locked" : "");
-      const id = "slot-" + s.k;
-      const sel = document.createElement("select");
-      sel.id = id;
-      for (const o of s.opts) {
-        const el = document.createElement("option");
-        el.value = o.v; el.textContent = o.v; sel.appendChild(el);
-      }
-      sel.value = state.t[s.k];
-      sel.addEventListener("change", () => {
-        state.t[s.k] = sel.value;
-        state.locked.add(s.k);
-        repairAfter(s.k);
-        update();
-      });
-      const lab = document.createElement("label");
-      lab.htmlFor = id; lab.textContent = s.label;
-      const lb = document.createElement("button");
-      lb.type = "button"; lb.className = "lockbtn";
-      lb.setAttribute("aria-pressed", String(locked));
-      lb.setAttribute("aria-label", (locked ? "Unlock " : "Lock ") + s.label);
-      lb.title = locked ? "Locked: stays the same on Randomize" : "Lock this trait";
-      lb.innerHTML = locked ? LOCK_ON : LOCK_OFF;
-      lb.addEventListener("click", () => {
-        if (state.locked.has(s.k)) state.locked.delete(s.k); else state.locked.add(s.k);
-        update();
-        const again = document.querySelector(`#slot-${s.k}`);
-        if (again) again.parentElement.querySelector(".lockbtn").focus();
-      });
-      row.append(lab, sel, lb);
-      box.appendChild(row);
-    }
-  }
-
-  function update() {
-    renderSlots();
-    const r = build(state.t);
-    $("prompt").value = r.prompt;
-    $("negative").value = r.negative;
-    const sd = state.format === "sd";
-    $("neg-field").hidden = !sd;
-    $("neg-note").hidden = sd;
-    $("crop-svg").innerHTML = cropSvg(r.crop);
-    $("crop-title").textContent = CROP[r.crop][0];
-    $("crop-desc").textContent = CROP[r.crop][1];
-  }
-
-  function seg(id, key) {
-    $(id).addEventListener("click", e => {
-      const b = e.target.closest("button[data-v]");
-      if (!b) return;
-      state[key] = b.dataset.v;
-      for (const x of $(id).querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
-      update();
-      if ($("batch-list").children.length) makeBatch();
-    });
-  }
-
-  let toastT;
-  function toast(msg) {
-    const t = $("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1400);
-  }
-  function copy(text, el, msg) {
-    const fallback = () => {
-      if (el && el.select) { el.focus(); el.select(); toast("Selected. Press Ctrl+C to copy"); }
-      else toast("Copy failed. Select the text and copy it");
-    };
-    try {
-      navigator.clipboard.writeText(text).then(() => toast(msg), fallback);
-    } catch (e) { fallback(); }
-  }
-
-  let batch = [];
-  function makeBatch() {
-    const n = +$("batch-n").value;
-    if (!batch.length || batch.length !== n || makeBatch.fresh) {
-      batch = Array.from({ length: n }, () => {
-        const t = {};
-        for (const k of state.locked) t[k] = state.t[k];
-        return roll(t, state.locked);
-      });
-    }
-    makeBatch.fresh = false;
-    const list = $("batch-list");
-    list.innerHTML = "";
-    batch.forEach((t, i) => {
-      const r = build(t);
-      const li = document.createElement("li");
-      const p = document.createElement("p");
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = `Face ${i + 1} · ${t.age} · ${t.eth} · ${t.hair}`;
-      p.append(tag, document.createTextNode(r.prompt));
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn small"; b.textContent = "Copy";
-      b.addEventListener("click", () => copy(r.prompt + (state.format === "sd" ? "\n\nNegative prompt: " + r.negative : ""), null, `Copied face ${i + 1}`));
-      li.append(p, b);
-      list.appendChild(li);
-    });
-    $("batch-copy").hidden = false;
-  }
-
-  // ---------- wire up ----------
-  $("roll").addEventListener("click", () => { roll(state.t, state.locked); update(); });
-  $("copy-prompt").addEventListener("click", () => copy($("prompt").value, $("prompt"), "Prompt copied"));
-  $("copy-neg").addEventListener("click", () => copy($("negative").value, $("negative"), "Negative prompt copied"));
-  $("batch-go").addEventListener("click", () => { makeBatch.fresh = true; makeBatch(); });
-  $("batch-copy").addEventListener("click", () => {
-    const all = batch.map(t => {
-      const r = build(t);
-      return r.prompt + (state.format === "sd" ? "\nNegative prompt: " + r.negative : "");
-    }).join("\n\n");
-    copy(all, null, `Copied ${batch.length} prompts`);
-  });
-  seg("format", "format");
-  seg("bg", "bg");
-  document.addEventListener("keydown", e => {
-    if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey &&
-        !/^(SELECT|TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) {
-      roll(state.t, state.locked); update();
-    }
-  });
-
-
-  roll(state.t, state.locked);
-  update();
-  makeBatch.fresh = true;
-  makeBatch();
-})();
-</script>
+<script src="js/store.js"></script>
+<script src="js/face-engine.js"></script>
+<script src="js/names/registry.js"></script>
+<script src="js/names/real-people.js"></script>
+<script src="js/names/europe-west.js"></script>
+<script src="js/names/europe-north-east.js"></script>
+<script src="js/names/balkans-caucasus.js"></script>
+<script src="js/names/americas.js"></script>
+<script src="js/names/africa-mideast.js"></script>
+<script src="js/names/asia-oceania.js"></script>
+<script src="js/manager-engine.js"></script>
+<script src="js/face-ui.js"></script>
+<script src="js/manager-ui.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

@@ -803,6 +803,19 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     }
   });
 
+  // ---------- hand-off from the Retired Footballer Generator ----------
+  // ?nat=Scottish&age=44 fills in and locks those two traits; everything else is still random.
+  const params = new URLSearchParams(location.search);
+  const filled = [];
+  const pNat = params.get("nat"), pAge = params.get("age");
+  if (pNat && NAT_BY[pNat]) { state.t.eth = pNat; state.locked.add("eth"); filled.push(pNat); }
+  if (pAge && BY.age[pAge]) { state.t.age = pAge; state.locked.add("age"); filled.push(`age ${pAge}`); }
+  if (filled.length) {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = `Filled in from the Retired Footballer Generator and locked: ${filled.join(", ")}. ${filled.length > 1 ? "Unlock them to randomize those too." : "Unlock it to randomize it too."}`;
+    $("slots").before(note);
+  }
 
   roll(state.t, state.locked);
   update();

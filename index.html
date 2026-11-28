@@ -481,11 +481,57 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     ["under-eye bags", "slight bags under the eyes", 1, 35], ["grey at temples", "a few grey hairs at the temples", 1, 33]
   ].map(([v, p, w, minAge]) => O(v, p, w || 1, minAge ? { minAge } : {}));
 
-  const SHIRT = ["white", "off-white", "cream", "black", "charcoal", "heather grey", "light grey", "navy", "midnight blue",
-    "royal blue", "cobalt blue", "sky blue", "light blue", "teal", "turquoise", "red", "scarlet", "crimson", "maroon",
-    "burgundy", "claret", "forest green", "kelly green", "emerald green", "lime green", "olive green", "yellow", "gold",
-    "mustard", "orange", "tangerine", "purple", "violet", "lilac", "pink", "magenta", "brown", "tan", "khaki", "sand"
-  ].map(v => O(v));
+  // Suit jacket. Plain colors are written "a/an {color} suit"; the rest carry their own phrase.
+  const SUIT = [
+    ["navy", 6], ["midnight navy", 3], ["charcoal", 5], ["dark grey", 4], ["mid grey", 3], ["light grey", 2], ["black", 4],
+    ["royal blue"], ["cobalt blue"], ["petrol blue"], ["slate blue"], ["powder blue"], ["dark green"], ["bottle green"],
+    ["olive"], ["sage green"], ["burgundy"], ["maroon"], ["plum"], ["brown"], ["chocolate brown"], ["tan"], ["camel"],
+    ["beige"], ["sand"], ["cream"], ["white"]
+  ].map(([v, w]) => O(v, `${art(v)} ${v} suit`, w || 1)).concat([
+    O("navy pinstripe", "a navy pinstripe suit", 2),
+    O("charcoal pinstripe", "a charcoal pinstripe suit", 2),
+    O("grey chalk-stripe", "a grey chalk-stripe suit"),
+    O("Prince of Wales check", "a grey Prince of Wales check suit"),
+    O("blue glen check", "a blue glen check suit"),
+    O("grey houndstooth", "a grey houndstooth suit"),
+    O("navy windowpane check", "a navy windowpane check suit"),
+    O("grey herringbone", "a grey herringbone suit"),
+    O("brown tweed", "a brown tweed suit"),
+    O("grey tweed", "a grey tweed suit"),
+    O("charcoal three-piece", "a charcoal three-piece suit with a waistcoat", 2),
+    O("navy three-piece", "a navy three-piece suit with a waistcoat", 2),
+    O("grey three-piece", "a grey three-piece suit with a waistcoat"),
+    O("navy double-breasted", "a navy double-breasted suit"),
+    O("black velvet jacket", "a black velvet suit jacket"),
+    O("midnight blue velvet jacket", "a midnight blue velvet suit jacket"),
+    O("black tuxedo", "a black tuxedo with satin lapels"),
+    O("white dinner jacket", "a white dinner jacket")
+  ]);
+
+  // What shows at the collar under the jacket.
+  const TIE = (shirt, tie, w = 1) => O(`${shirt} shirt, ${tie} tie`, `a crisp ${shirt} shirt and ${art(tie)} ${tie} tie`, w);
+  const NECK = [
+    TIE("white", "navy", 6), TIE("white", "black", 4), TIE("white", "burgundy", 3), TIE("white", "red", 2), TIE("white", "silver", 2),
+    TIE("white", "dark green"), TIE("white", "royal blue"), TIE("white", "gold"), TIE("white", "orange"), TIE("white", "teal"),
+    TIE("white", "purple"), TIE("white", "striped navy and white"), TIE("white", "navy polka-dot"), TIE("white", "paisley"),
+    TIE("white", "knitted navy"), TIE("white", "brown knitted"), TIE("white", "skinny black"), TIE("white", "grey"),
+    TIE("light blue", "navy", 4), TIE("light blue", "burgundy", 2), TIE("light blue", "yellow"), TIE("light blue", "grey"),
+    TIE("light blue", "striped"), TIE("pale pink", "navy"), TIE("pale pink", "grey"), TIE("lavender", "purple"),
+    TIE("black", "black"), TIE("black", "silver"), TIE("grey", "black"),
+    O("white shirt, black bow tie", "a crisp white shirt and a black bow tie"),
+    O("light blue shirt, navy bow tie", "a light blue shirt and a navy bow tie"),
+    O("white shirt, open collar", "an open-collared white shirt with no tie", 3),
+    O("light blue shirt, open collar", "an open-collared light blue shirt with no tie", 2),
+    O("black shirt, open collar", "an open-collared black shirt with no tie"),
+    O("white shirt, buttoned up, no tie", "a white shirt buttoned to the top with no tie"),
+    O("white grandad collar", "a white grandad-collar shirt"),
+    O("black turtleneck", "a fine black turtleneck"),
+    O("grey turtleneck", "a fine grey turtleneck"),
+    O("navy turtleneck", "a fine navy turtleneck"),
+    O("cream turtleneck", "a fine cream turtleneck"),
+    O("white T-shirt", "a plain white crew-neck T-shirt"),
+    O("black T-shirt", "a plain black crew-neck T-shirt")
+  ];
 
   // ---------- slots ----------
   const P = t => PR[NAT_BY[t.eth].prof];
@@ -503,7 +549,8 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     { k: "build", label: "Facial build", opts: BUILD },
     { k: "expr", label: "Expression", opts: EXPR },
     { k: "extra", label: "Detail", opts: EXTRA },
-    { k: "shirt", label: "Shirt", opts: SHIRT }
+    { k: "suit", label: "Suit", opts: SUIT },
+    { k: "neck", label: "Shirt & tie", opts: NECK }
   ];
   const NAT_BY = Object.fromEntries(NAT.map(o => [o.v, o]));
   const BY = Object.fromEntries(SLOTS.map(s => [s.k, Object.fromEntries(s.opts.map(o => [o.v, o]))]));
@@ -542,7 +589,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
   // ---------- prompt ----------
   const NEG = ["hat", "cap", "headband", "sunglasses", "glasses", "earrings", "jewelry", "text", "watermark", "logo", "hands",
     "tilted head", "three-quarter view", "profile view", "airbrushed skin", "smooth plastic skin", "beauty filter",
-    "blur", "bokeh", "green tint", "color cast", "overexposed", "cartoon", "painting", "CGI", "extra people"];
+    "blur", "bokeh", "green tint", "color cast", "overexposed", "cartoon", "painting", "CGI", "extra people", "football shirt", "jersey", "sportswear"];
 
   function build(t) {
     const L = k => BY[k][t[k]];
@@ -556,10 +603,14 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     s += `He has ${hairP} and ${facialP}${ex.v === "none" ? "" : `, plus ${ex.p}`}. `;
     s += `Wearing ${L("expr").p}. `;
     s += "Head perfectly straight-on facing the camera, eyes level and horizontal, looking directly into the lens. ";
-    const shirt = `a plain ${t.shirt} crew-neck football shirt`;
-    if (crop === "long") s += `Square crop: top of the hair near the top edge, face centered with equal space on both sides, frame ends at shoulder height so the hair is not cut off, showing the neckline of ${shirt}. `;
-    else if (crop === "wide") s += `Square crop with the whole hairstyle inside the frame: equal empty space above the hair and below the chin, face centered horizontally, showing just the collar of ${shirt}. `;
-    else s += `Tight square crop: top of the hair almost touching the top edge, face centered with equal space between each ear and the side of the frame, frame ends just below the chin showing only the top of the collar of ${shirt}. `;
+    const outfit = `${L("suit").p} over ${L("neck").p}`;
+    s += `He is dressed in ${outfit}. `;
+    const nv = t.neck;
+    const top = /turtleneck|T-shirt/.test(nv) ? "the neckline"
+      : / tie$/.test(nv) && !/no tie$/.test(nv) ? "the shirt collar, the tie knot" : "the shirt collar";
+    if (crop === "long") s += `Square crop: top of the hair near the top edge, face centered with equal space on both sides, frame ends at shoulder height so the hair is not cut off, showing ${top} and the top of the suit lapels. `;
+    else if (crop === "wide") s += `Square crop with the whole hairstyle inside the frame: equal empty space above the hair and below the chin, face centered horizontally, showing just ${top} and the top of the suit lapels. `;
+    else s += `Tight square crop: top of the hair almost touching the top edge, face centered with equal space between each ear and the side of the frame, frame ends just below the chin showing only ${top} and the edge of the suit lapels. `;
     s += `Plain flat solid ${state.bg} background, soft even frontal studio lighting, no color cast, sharp focus, 85mm lens, f/8, high resolution, 1:1 square image.`;
 
     let prompt = s, negative = NEG.join(", ");
@@ -580,10 +631,13 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
     const skin = 'fill="var(--chip)" stroke="var(--fg)" stroke-width="1.2"';
     const hair = 'fill="var(--fg)" opacity="0.85"';
     const shirt = 'fill="var(--accent)" opacity="0.8"';
+    const collar = 'fill="var(--surface)" stroke="var(--fg)" stroke-width="0.8"';
+    const tie = 'fill="var(--fg)"';
     let g = "", lines = "";
     if (mode === "standard") {
       g = `<path d="M60 136 L64 128 Q75 133 86 128 L90 136 Z" ${shirt}/>
         <rect x="66" y="112" width="18" height="20" ${skin}/>
+        <path d="M65 129 L75 136 L85 129 Z" ${collar}/><path d="M73.5 131 L76.5 131 L77 136 L73 136 Z" ${tie}/>
         <ellipse cx="38" cy="78" rx="5" ry="9" ${skin}/><ellipse cx="112" cy="78" rx="5" ry="9" ${skin}/>
         <ellipse cx="75" cy="76" rx="35" ry="47" ${skin}/>
         <path d="M40 66 Q40 18 75 18 Q110 18 110 66 Q104 40 75 38 Q46 40 40 66 Z" ${hair}/>`;
@@ -594,6 +648,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
       g = `<path d="M22 136 Q26 118 52 114 L98 114 Q124 118 128 136 Z" ${shirt}/>
         <path d="M42 50 L38 122 L54 122 L52 60 Z" ${hair}/><path d="M108 50 L112 122 L96 122 L98 60 Z" ${hair}/>
         <rect x="67" y="96" width="16" height="20" ${skin}/>
+        <path d="M64 115 L75 132 L86 115 Z" ${collar}/><path d="M73 118 L77 118 L78 136 L72 136 Z" ${tie}/>
         <ellipse cx="75" cy="64" rx="29" ry="39" ${skin}/>
         <path d="M44 62 Q42 18 75 18 Q108 18 106 62 Q100 34 75 32 Q50 34 44 62 Z" ${hair}/>`;
       lines = `<line x1="10" y1="18" x2="150" y2="18" ${L}/><text x="156" y="21" ${T}>top of hair</text>
@@ -602,6 +657,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--chip); border
       g = `<path d="M58 136 L62 128 Q75 133 88 128 L92 136 Z" ${shirt}/>
         <circle cx="75" cy="62" r="46" ${hair}/>
         <rect x="67" y="102" width="16" height="26" ${skin}/>
+        <path d="M64 128 L75 136 L86 128 Z" ${collar}/><path d="M73.5 131 L76.5 131 L77 136 L73 136 Z" ${tie}/>
         <ellipse cx="75" cy="80" rx="27" ry="36" ${skin}/>`;
       lines = `<line x1="10" y1="16" x2="150" y2="16" ${L}/><text x="156" y="19" ${T}>top of hair</text>
         <line x1="10" y1="116" x2="150" y2="116" ${L}/><text x="156" y="119" ${T}>chin</text>

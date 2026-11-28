@@ -35,7 +35,10 @@
     }
     window.addEventListener("hashchange", () => showTab(location.hash.slice(1), { updateHash: false }));
     const fromHash = location.hash.slice(1);
-    showTab(TABS[fromHash] ? fromHash : FPR.store.get("tab", "faces"), { updateHash: !!TABS[fromHash] });
+    // Links from the Retired Footballer Generator (?nat=...&age=...) always open the face tab.
+    const q = new URLSearchParams(location.search);
+    const fromLink = q.has("nat") || q.has("age");
+    showTab(TABS[fromHash] ? fromHash : fromLink ? "faces" : FPR.store.get("tab", "faces"), { updateHash: !!TABS[fromHash] });
   }
 
   FPR.app = { showTab };

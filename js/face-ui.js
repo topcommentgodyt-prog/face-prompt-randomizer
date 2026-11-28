@@ -252,6 +252,22 @@
       if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey &&
           !/^(SELECT|TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && !$("panel-faces").hidden) rollAll();
     });
+
+    // ---------- hand-off from the Retired Footballer Generator ----------
+    // ?nat=Scottish&age=44 fills in and locks those two traits; everything else is still random. Unknown values are ignored.
+    const params = new URLSearchParams(location.search);
+    const filled = [];
+    const pNat = params.get("nat"), pAge = params.get("age");
+    if (pNat && F.NAT_BY[pNat]) { state.t.eth = pNat; state.locked.add("eth"); filled.push(pNat); }
+    if (pAge && F.BY.age[pAge]) { state.t.age = pAge; state.locked.add("age"); filled.push(`age ${pAge}`); }
+    if (filled.length) {
+      for (const k of PROFILE_KEYS) delete state.t[k];
+      const note = document.createElement("p");
+      note.className = "hint";
+      note.textContent = `Filled in from the Retired Footballer Generator and locked: ${filled.join(", ")}. ${filled.length > 1 ? "Unlock them to randomize those too." : "Unlock it to randomize it too."}`;
+      $("slots").before(note);
+    }
+
     F.roll(state.t, new Set(Object.keys(state.t)));
     F.repair(state.t, state.locked);
     update();

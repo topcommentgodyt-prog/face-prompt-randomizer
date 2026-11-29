@@ -39,12 +39,22 @@
     }
     return toISO(latest);
   }
-  const fmtDate = iso => (validISO(iso) ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "");
-  function parseDMY(s) {
-    const m = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\s*$/.exec(s || "");
-    if (!m) return null;
-    const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-    return validISO(iso) ? iso : null;
+  // Dates are shown with the month spelled out ("7 March 1972") so they can't be misread.
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const fmtDate = iso => (validISO(iso) ? `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : "");
+  const isoOf = (y, mo, d) => { const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return validISO(iso) ? iso : null; };
+  // "mar", "Sept." and "september" all match; at least 3 letters so "Ma" isn't guessed.
+  const monthOf = w => { const k = w.toLowerCase().replace(/\.$/, ""); return k.length < 3 ? 0 : MONTHS.findIndex(n => n.toLowerCase().startsWith(k)) + 1; };
+  // Reads "7 March 1972", "7th of March 1972", "March 7, 1972", "7 Mar 1972", "07/03/1972" and "1972-03-07".
+  function parseDate(s) {
+    const t = String(s || "").trim();
+    let m;
+    if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t))) return isoOf(m[3], m[2], m[1]);
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) return isoOf(m[1], m[2], m[3]);
+    const w = t.replace(/[\s,/-]+/g, " ");
+    if ((m = /^(\d{1,2})(?:st|nd|rd|th)?(?: of)? ([a-z]+\.?) (\d{4})$/i.exec(w))) { const mo = monthOf(m[2]); return mo ? isoOf(m[3], mo, m[1]) : null; }
+    if ((m = /^([a-z]+\.?) (\d{1,2})(?:st|nd|rd|th)? (\d{4})$/i.exec(w))) { const mo = monthOf(m[1]); return mo ? isoOf(m[3], mo, m[2]) : null; }
+    return null;
   }
 
   // ---------- naming conventions ----------
@@ -365,6 +375,6 @@
 
   FPR.manager = {
     DEFAULTS, cleanSettings, generate, rerollName, rerollFace, rerollBody, afterEdit, composeFull, promptFor, faceMeta, syncFace,
-    ageOn, dobForAge, fmtDate, parseDMY, validISO, toText, toJSON, displayName, identityKey, nameIsReal, countryName, makeName, FEMININE
+    ageOn, dobForAge, fmtDate, parseDate, validISO, toText, toJSON, displayName, identityKey, nameIsReal, countryName, makeName, FEMININE
   };
 })();

@@ -91,7 +91,7 @@
     { k: "full", label: "Full name", type: "text" },
     { k: "gender", label: "Gender", type: "gender" },
     { k: "age", label: "Age", type: "number", lock: "dob", min: 18, max: 80 },
-    { k: "dob", label: "Date of birth", type: "text", lock: "dob", placeholder: "DD/MM/YYYY" },
+    { k: "dob", label: "Date of birth", type: "text", lock: "dob", placeholder: "e.g. 7 March 1972" },
     { k: "nat", label: "Nationality", type: "country" },
     { k: "nat2", label: "Second nationality", type: "country", none: true },
     { k: "birthCity", label: "City of birth", type: "text", list: "m-city-list" },
@@ -175,8 +175,8 @@
         m.dob = M.dobForAge(a, m.refDate); lockAnd("dob"); break;
       }
       case "dob": {
-        const iso = M.parseDMY(raw);
-        if (!iso) return fieldError("Write the date of birth as DD/MM/YYYY, for example 07/03/1972.");
+        const iso = M.parseDate(raw);
+        if (!iso) return fieldError("Write the date of birth like 7 March 1972 (07/03/1972 works too).");
         const a = M.ageOn(iso, m.refDate);
         if (a < 18 || a > 80) return fieldError(`That date makes the manager ${a} on the reference date. Use a date that gives an age from 18 to 80.`);
         m.dob = iso; lockAnd("dob"); break;
